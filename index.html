@@ -1,0 +1,2911 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geografia: Espaço, Natureza e Sociedade — 6º ano</title>
+<meta name="description" content="Apresentação interativa de Geografia sobre representação do espaço, paisagem, relevo, clima, hidrografia e vegetação — 6º ano do Ensino Fundamental.">
+<style>
+
+/* ==========================================================================
+   TOKENS
+   ========================================================================== */
+:root{
+  --ink:        #10263f;
+  --ink-soft:   #1c3a5c;
+  --paper:      #eef1ec;
+  --paper-2:    #ffffff;
+  --line:       #d6dbd2;
+  --gold:       #b8863b;
+  --gold-light: #e4c893;
+  --teal:       #2f6f6b;
+  --teal-light: #d9e8e6;
+  --danger:     #b5473f;
+  --danger-bg:  #f7e6e3;
+  --success:    #3f7d5c;
+  --success-bg: #e4efe6;
+
+  --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'Courier New', Consolas, monospace;
+
+  --radius-s: 6px;
+  --radius-m: 12px;
+  --radius-l: 20px;
+  --shadow-card: 0 2px 14px rgba(16,38,63,0.08);
+  --shadow-pop: 0 12px 32px rgba(16,38,63,0.18);
+
+  --sidebar-w: 300px;
+}
+
+*{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+body{
+  margin:0;
+  font-family: var(--font-body);
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+img{ max-width:100%; display:block; }
+button{ font-family:inherit; }
+a{ color:inherit; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; }
+}
+
+/* Visible focus states for accessibility */
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible{
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   APP SHELL
+   ========================================================================== */
+.app{
+  display:flex;
+  min-height:100vh;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar{
+  width: var(--sidebar-w);
+  flex-shrink:0;
+  background: var(--ink);
+  color: #eef1ec;
+  display:flex;
+  flex-direction:column;
+  position: fixed;
+  top:0; left:0; bottom:0;
+  overflow-y:auto;
+  z-index: 40;
+  transition: transform .28s ease;
+}
+.sidebar::-webkit-scrollbar{ width:8px; }
+.sidebar::-webkit-scrollbar-thumb{ background: rgba(255,255,255,0.15); border-radius:4px; }
+
+.brand{
+  padding: 26px 22px 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+.brand__compass{ width:40px; height:40px; margin-bottom:10px; }
+.brand__title{
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  line-height:1.25;
+  margin:0 0 4px;
+  color:#fff;
+}
+.brand__subtitle{
+  font-size:0.78rem;
+  letter-spacing:.03em;
+  color: var(--gold-light);
+  text-transform: uppercase;
+  margin:0;
+}
+
+.toc{
+  padding: 10px 10px 24px;
+  list-style:none;
+  margin:0;
+}
+.toc__group-label{
+  font-size:0.68rem;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color: rgba(238,241,236,0.45);
+  padding: 16px 12px 6px;
+}
+.toc__item{ margin:1px 0; }
+.toc__link{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:9px 12px;
+  border-radius: var(--radius-s);
+  text-decoration:none;
+  color: rgba(238,241,236,0.82);
+  font-size:0.86rem;
+  cursor:pointer;
+  border:none;
+  background:none;
+  width:100%;
+  text-align:left;
+}
+.toc__link:hover{ background: rgba(255,255,255,0.07); color:#fff; }
+.toc__link.is-active{
+  background: rgba(184,134,59,0.22);
+  color:#fff;
+  font-weight:600;
+}
+.toc__num{
+  flex-shrink:0;
+  width:22px; height:22px;
+  border-radius:50%;
+  border:1px solid rgba(238,241,236,0.35);
+  display:flex; align-items:center; justify-content:center;
+  font-family: var(--font-mono);
+  font-size:0.68rem;
+}
+.toc__link.is-active .toc__num{
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--ink);
+}
+.toc__link.is-done .toc__num{ background: rgba(63,125,92,0.6); border-color: transparent; }
+
+.sidebar__close{
+  display:none;
+  position:absolute; top:16px; right:16px;
+  background:none; border:none; color:#fff;
+  font-size:1.4rem; cursor:pointer;
+  width:36px; height:36px;
+}
+
+/* ---------- Main content ---------- */
+.main{
+  margin-left: var(--sidebar-w);
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+}
+
+.topbar{
+  position: sticky; top:0; z-index:30;
+  display:flex; align-items:center; gap:14px;
+  padding: 12px 28px;
+  background: rgba(238,241,236,0.92);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar__menu{
+  display:none;
+  background:none; border:1px solid var(--line); border-radius:var(--radius-s);
+  width:38px; height:38px; cursor:pointer; color:var(--ink); font-size:1.1rem;
+}
+.progress{
+  flex:1;
+  height:6px;
+  background: var(--line);
+  border-radius:4px;
+  overflow:hidden;
+}
+.progress__bar{
+  height:100%;
+  background: linear-gradient(90deg, var(--teal), var(--gold));
+  width:0%;
+  transition: width .4s ease;
+}
+.progress__label{
+  font-family: var(--font-mono);
+  font-size:0.74rem;
+  color: var(--ink-soft);
+  white-space:nowrap;
+}
+
+.view{
+  flex:1;
+  padding: 0 0 80px;
+}
+
+/* ==========================================================================
+   HERO / CHAPTER HEADER
+   ========================================================================== */
+.hero{
+  position:relative;
+  background: linear-gradient(160deg, var(--ink) 0%, var(--ink-soft) 60%, #234a72 100%);
+  color:#fff;
+  padding: 56px 48px 46px;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  gap:36px;
+  justify-content:space-between;
+}
+.hero::after{
+  content:"";
+  position:absolute; inset:0;
+  background-image:
+    radial-gradient(circle at 85% 20%, rgba(228,200,147,0.14), transparent 45%),
+    radial-gradient(circle at 10% 90%, rgba(47,111,107,0.25), transparent 40%);
+  pointer-events:none;
+}
+.hero__inner{ position:relative; max-width:640px; flex:1; }
+.hero__kicker{
+  display:inline-flex; align-items:center; gap:8px;
+  font-family: var(--font-mono);
+  font-size:0.78rem; letter-spacing:.08em; text-transform:uppercase;
+  color: var(--gold-light);
+  margin-bottom: 14px;
+}
+.hero__kicker .dot{ width:6px; height:6px; border-radius:50%; background:var(--gold); display:inline-block; }
+.hero__title{
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+  line-height:1.15;
+  margin:0 0 16px;
+}
+.hero__lead{
+  font-size:1.02rem;
+  line-height:1.65;
+  color: rgba(255,255,255,0.86);
+  max-width:70ch;
+  margin:0;
+}
+.hero__capa{
+  position:relative;
+  flex-shrink:0;
+  width:230px;
+  height:150px;
+}
+@media (max-width:900px){ .hero__capa{ display:none; } }
+
+/* ---------- Slot de imagem editável ---------- */
+.img-slot{
+  position:relative;
+  width:100%; height:100%;
+  border-radius: var(--radius-m);
+  overflow:hidden;
+  background: rgba(255,255,255,0.06);
+}
+.img-slot img{
+  width:100%; height:100%;
+  object-fit:cover;
+  position:relative; z-index:2;
+}
+.img-slot__placeholder{
+  position:absolute; inset:0;
+  z-index:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:4px;
+  padding:14px;
+  border: 1.5px dashed rgba(228,200,147,0.55);
+  border-radius: var(--radius-m);
+  color: var(--gold-light);
+  background: rgba(255,255,255,0.04);
+}
+.img-slot__placeholder svg{ width:30px; height:30px; opacity:0.85; margin-bottom:2px; }
+.img-slot__label{
+  font-family: var(--font-display);
+  font-size:0.86rem;
+  color:#fff;
+  margin:0;
+}
+.img-slot__hint{
+  font-family: var(--font-mono);
+  font-size:0.64rem;
+  color: rgba(255,255,255,0.55);
+  margin:0;
+  line-height:1.4;
+  word-break: break-word;
+}
+.img-slot__hint code{
+  color: var(--gold-light);
+  background: rgba(0,0,0,0.25);
+  padding:1px 4px;
+  border-radius:3px;
+}
+.img-slot--loaded .img-slot__placeholder{ display:none; }
+.img-slot--empty img{ display:none; }
+
+/* Variante clara, usada fora do hero escuro (ex.: mapa mental) */
+.img-slot--map{
+  height: 440px;
+  background: var(--paper);
+}
+.img-slot--map img{
+  object-fit: contain;   /* mostra a imagem inteira, sem cortar nem esticar */
+  cursor: zoom-in;
+}
+.img-slot--map .img-slot__placeholder{
+  border-color: var(--line);
+  background: var(--paper);
+  color: var(--teal);
+}
+.img-slot--map .img-slot__label{ color: var(--ink); }
+.img-slot--map .img-slot__hint{ color:#5a6b7a; }
+.img-slot--map .img-slot__hint code{ color: var(--ink); background: var(--line); }
+.img-slot--map.img-slot--loaded::after{
+  content:"🔍 Toque na imagem para ampliar";
+  position:absolute;
+  bottom:10px; right:12px;
+  z-index:3;
+  background: rgba(16,38,63,0.78);
+  color:#fff;
+  font-family: var(--font-mono);
+  font-size:0.68rem;
+  padding:5px 11px;
+  border-radius:20px;
+  pointer-events:none;
+}
+@media (max-width:560px){
+  .img-slot--map{ height:300px; }
+}
+
+/* ==========================================================================
+   LIGHTBOX — visualização ampliada da imagem do mapa mental
+   ========================================================================== */
+.lightbox{
+  display:none;
+  position:fixed; inset:0;
+  z-index:200;
+  background: rgba(8,16,26,0.94);
+  align-items:center;
+  justify-content:center;
+  padding: 30px;
+}
+.lightbox.is-visible{ display:flex; }
+.lightbox__close{
+  position:absolute;
+  top:18px; right:20px;
+  width:44px; height:44px;
+  border-radius:50%;
+  background: rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.35);
+  color:#fff;
+  font-size:1.15rem;
+  cursor:pointer;
+  z-index:2;
+}
+.lightbox__close:hover{ background: rgba(255,255,255,0.22); }
+.lightbox__hint{
+  position:absolute;
+  bottom:16px; left:0; right:0;
+  text-align:center;
+  color: rgba(255,255,255,0.65);
+  font-family: var(--font-mono);
+  font-size:0.72rem;
+  pointer-events:none;
+}
+.lightbox__scroll{
+  max-width:100%;
+  max-height:100%;
+  overflow:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+/* Quando ampliada, a centralização por flexbox impede rolar para a
+   esquerda/cima (limitação conhecida do CSS). Por isso, no modo ampliado,
+   trocamos para um layout em bloco, onde a rolagem funciona nos 4 sentidos. */
+.lightbox__scroll.is-zoomed{
+  display:block;
+  text-align:left;
+}
+.lightbox__img{
+  max-width:88vw;
+  max-height:82vh;
+  object-fit:contain;
+  cursor:zoom-in;
+  border-radius:6px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+.lightbox__img.is-zoomed{
+  display:block;
+  max-width:none;
+  max-height:none;
+  width:auto;
+  height:auto;
+  margin:0;
+  cursor:zoom-out;
+}
+
+
+/* ==========================================================================
+   PRIGEOSC — CAIXA DE NOTÍCIAS
+   ========================================================================== */
+.prigeosc-box{
+  display:flex;
+  gap:16px;
+  align-items:flex-start;
+  background: linear-gradient(135deg, #16324f, #1c3a5c);
+  border-radius: var(--radius-l);
+  padding: 18px 22px;
+  margin-bottom: 30px;
+  box-shadow: var(--shadow-card);
+}
+.prigeosc-box__avatar{
+  flex-shrink:0;
+  width:64px; height:64px;
+  border-radius:50%;
+  overflow:hidden;
+  border:2px solid var(--gold);
+  box-shadow: 0 0 0 4px rgba(184,134,59,0.18);
+}
+.prigeosc-box__avatar img{ width:100%; height:100%; object-fit:cover; object-position: 50% 20%; }
+.prigeosc-box__bubble{ flex:1; padding-top:2px; }
+.prigeosc-box__name{
+  font-family: var(--font-mono);
+  font-size:0.72rem;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  color: var(--gold-light);
+  margin:0 0 6px;
+}
+.prigeosc-box__date{ color: rgba(238,241,236,0.55); text-transform:none; letter-spacing:0; }
+.prigeosc-box__text{
+  color:#fff;
+  font-size:0.94rem;
+  line-height:1.6;
+  margin:0;
+}
+
+/* ---------- Guia na página de abertura ---------- */
+.titlepage__guide{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(228,200,147,0.3);
+  border-radius: var(--radius-l);
+  padding: 14px 20px;
+  margin: 0 0 26px;
+  text-align:left;
+}
+.titlepage__guide img{
+  width:64px; height:64px;
+  border-radius:50%;
+  object-fit:cover;
+  object-position: 50% 20%;
+  border: 2px solid var(--gold);
+  flex-shrink:0;
+}
+.titlepage__guide-text{
+  font-size:0.92rem;
+  line-height:1.5;
+  color: rgba(255,255,255,0.9);
+  margin:0;
+}
+
+/* ==========================================================================
+   CAIXA DE INFORMAÇÕES EXTRAS
+   ========================================================================== */
+.extra-box{
+  background: linear-gradient(135deg, #f4e6c8, #ecd9a8);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-l);
+  padding: 18px 22px;
+  margin: 6px 0 34px;
+}
+.extra-box__title{
+  font-family: var(--font-display);
+  font-size:1.02rem;
+  color: var(--ink);
+  margin:0 0 6px;
+}
+.extra-box__text{
+  font-size:0.9rem;
+  line-height:1.6;
+  color:#4a3c22;
+  margin:0;
+}
+
+/* ==========================================================================
+   CONTENT SECTIONS
+   ========================================================================== */
+.content{
+  max-width: 900px;
+  padding: 40px 48px 0;
+}
+.section-block{
+  margin-bottom: 34px;
+}
+.section-block__heading{
+  font-family: var(--font-display);
+  font-size:1.28rem;
+  color: var(--ink);
+  margin: 0 0 10px;
+  padding-left: 16px;
+  border-left: 4px solid var(--gold);
+}
+.section-block__body{
+  font-size:0.98rem;
+  line-height:1.7;
+  color:#2a3f52;
+  margin: 0 0 14px;
+}
+.card-list{
+  list-style:none;
+  margin:0; padding:0;
+  display:grid;
+  gap:10px;
+}
+.card-list li{
+  background: var(--paper-2);
+  border:1px solid var(--line);
+  border-left: 3px solid var(--teal);
+  border-radius: var(--radius-s);
+  padding: 12px 16px;
+  font-size:0.92rem;
+  line-height:1.55;
+  box-shadow: var(--shadow-card);
+}
+
+/* ==========================================================================
+   MAPA MENTAL (agora como imagem — o professor insere a própria imagem)
+   ========================================================================== */
+.mindmap-wrap{
+  max-width:900px;
+  margin: 0 48px 46px;
+  background: var(--paper-2);
+  border:1px solid var(--line);
+  border-radius: var(--radius-l);
+  padding: 26px 26px 30px;
+  box-shadow: var(--shadow-card);
+}
+.mindmap-wrap__title{
+  font-family: var(--font-mono);
+  font-size:0.72rem;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  color: var(--teal);
+  margin: 0 0 4px;
+}
+.mindmap-wrap__hint{
+  font-size:0.82rem;
+  color:#5a6b7a;
+  margin:0 0 18px;
+}
+
+/* ==========================================================================
+   QUIZ — fechado por padrão (usa <details>/<summary> nativos)
+   ========================================================================== */
+.quiz-wrap{
+  max-width:900px;
+  margin: 0 48px 50px;
+  background: var(--paper-2);
+  border:1px solid var(--line);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-card);
+  overflow:hidden;
+}
+.quiz-wrap__summary{
+  list-style:none;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding: 20px 26px;
+  background: var(--ink);
+  color:#fff;
+}
+.quiz-wrap__summary::-webkit-details-marker{ display:none; }
+.quiz-wrap__summary::marker{ content:""; }
+.quiz-wrap__summary::after{
+  content:"+";
+  font-family: var(--font-mono);
+  font-size:1.3rem;
+  color: var(--gold-light);
+  flex-shrink:0;
+  transition: transform .2s ease;
+}
+.quiz-wrap[open] .quiz-wrap__summary::after{ content:"–"; }
+.quiz-wrap__summary-title{
+  font-family: var(--font-display);
+  font-size:1.08rem;
+}
+.quiz-wrap__summary-hint{
+  font-family: var(--font-mono);
+  font-size:0.72rem;
+  color: rgba(255,255,255,0.55);
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  display:block;
+  margin-top:3px;
+}
+.quiz-wrap__body{
+  padding: 24px 26px 26px;
+}
+
+.quiz{
+  background: var(--paper-2);
+  border:1px solid var(--line);
+  border-radius: var(--radius-m);
+  padding: 20px 22px 22px;
+  margin-bottom:16px;
+  box-shadow: var(--shadow-card);
+}
+.quiz__type{
+  font-family: var(--font-mono);
+  font-size:0.68rem;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color: var(--teal);
+  background: var(--teal-light);
+  display:inline-block;
+  padding:3px 9px;
+  border-radius: 20px;
+  margin-bottom:10px;
+}
+.quiz__q{
+  font-size:1.02rem;
+  margin: 0 0 14px;
+  color: var(--ink);
+  font-weight:600;
+}
+.quiz__options{ display:grid; gap:8px; margin-bottom:6px; }
+.quiz__option{
+  text-align:left;
+  padding:11px 14px;
+  border:1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--paper);
+  cursor:pointer;
+  font-size:0.92rem;
+  color: var(--ink);
+  transition: border-color .15s, background .15s;
+}
+.quiz__option:hover{ border-color: var(--teal); }
+.quiz__option.is-correct{ background: var(--success-bg); border-color: var(--success); font-weight:600; }
+.quiz__option.is-wrong{ background: var(--danger-bg); border-color: var(--danger); }
+.quiz__option[disabled]{ cursor:default; }
+
+.quiz__tf{ display:flex; gap:10px; }
+.quiz__tf .quiz__option{ flex:1; text-align:center; font-weight:600; }
+
+.quiz__match{ display:grid; gap:10px; margin-bottom:10px; }
+.quiz__match-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.quiz__match-left{
+  min-width:190px;
+  font-size:0.9rem;
+  padding:9px 12px;
+  background: var(--paper);
+  border:1px solid var(--line);
+  border-radius: var(--radius-s);
+}
+.quiz__match-select{
+  flex:1;
+  min-width:180px;
+  padding:9px 10px;
+  border-radius: var(--radius-s);
+  border:1px solid var(--line);
+  font-size:0.9rem;
+  background:#fff;
+}
+.quiz__submit{
+  margin-top:6px;
+  background: var(--ink);
+  color:#fff;
+  border:none;
+  padding:9px 18px;
+  border-radius: 20px;
+  cursor:pointer;
+  font-size:0.86rem;
+}
+.quiz__submit:hover{ background: var(--ink-soft); }
+
+.quiz__feedback{
+  margin-top:12px;
+  padding: 11px 14px;
+  border-radius: var(--radius-s);
+  font-size:0.88rem;
+  line-height:1.5;
+  display:none;
+}
+.quiz__feedback.is-visible{ display:block; }
+.quiz__feedback.is-correct{ background: var(--success-bg); color:#245239; border:1px solid var(--success); }
+.quiz__feedback.is-wrong{ background: var(--danger-bg); color:#7a2d27; border:1px solid var(--danger); }
+.quiz__retry{
+  margin-top:10px;
+  background:none;
+  border:1px solid var(--ink);
+  color: var(--ink);
+  padding:6px 14px;
+  border-radius:20px;
+  cursor:pointer;
+  font-size:0.8rem;
+  display:none;
+}
+.quiz__retry.is-visible{ display:inline-block; }
+
+/* ==========================================================================
+   FOOTER NAV
+   ========================================================================== */
+.chapter-nav{
+  max-width:900px;
+  margin: 10px 48px 0;
+  display:flex;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+}
+.navbtn{
+  flex:1;
+  min-width:220px;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  padding: 16px 20px;
+  border-radius: var(--radius-m);
+  border:1px solid var(--line);
+  background: var(--paper-2);
+  cursor:pointer;
+  text-align:left;
+  box-shadow: var(--shadow-card);
+}
+.navbtn:hover{ border-color: var(--gold); }
+.navbtn--next{ text-align:right; align-items:flex-end; }
+.navbtn__label{ font-family: var(--font-mono); font-size:0.68rem; text-transform:uppercase; letter-spacing:.08em; color: var(--teal); }
+.navbtn__title{ font-family: var(--font-display); font-size:1rem; color: var(--ink); }
+.navbtn[disabled]{ opacity:0.35; cursor:default; }
+
+/* ==========================================================================
+   TITLE / CLOSING PAGES
+   ========================================================================== */
+.titlepage{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background: radial-gradient(circle at 30% 20%, #1c3a5c, var(--ink) 65%);
+  color:#fff;
+  text-align:center;
+  padding: 40px 24px;
+}
+.titlepage__inner{ max-width:640px; }
+.titlepage__eyebrow{
+  font-family: var(--font-mono);
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color: var(--gold-light);
+  font-size:0.8rem;
+  margin-bottom:18px;
+}
+.titlepage__title{
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  line-height:1.15;
+  margin:0 0 14px;
+}
+.titlepage__subtitle{
+  font-size:1.1rem;
+  color: var(--gold-light);
+  margin:0 0 26px;
+}
+.titlepage__lead{
+  font-size:1rem;
+  line-height:1.7;
+  color: rgba(255,255,255,0.85);
+  margin:0 0 30px;
+}
+.titlepage__cta{
+  display:inline-block;
+  background: var(--gold);
+  color: var(--ink);
+  font-weight:700;
+  padding: 13px 30px;
+  border-radius:30px;
+  text-decoration:none;
+  border:none;
+  cursor:pointer;
+  font-size:0.96rem;
+}
+.titlepage__cta:hover{ background: var(--gold-light); }
+
+.titlepage__guide--closing{ margin-top: 4px; }
+.titlepage__credit{
+  font-family: var(--font-mono);
+  font-size:0.76rem;
+  color: rgba(228,200,147,0.9);
+  margin: -4px 0 26px;
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 980px){
+  .sidebar{
+    transform: translateX(-100%);
+    width: 84vw;
+    max-width:320px;
+  }
+  .sidebar.is-open{ transform: translateX(0); box-shadow: var(--shadow-pop); }
+  .sidebar__close{ display:block; }
+  .main{ margin-left:0; }
+  .topbar__menu{ display:inline-block; }
+  .hero{ padding: 46px 24px 36px; }
+  .content{ padding: 32px 24px 0; }
+  .mindmap-wrap, .quiz-wrap, .chapter-nav{ margin-left:24px; margin-right:24px; }
+}
+@media (max-width: 560px){
+  .chapter-nav{ flex-direction:column; }
+  .navbtn--next{ text-align:left; align-items:flex-start; }
+}
+
+.overlay{
+  display:none;
+  position:fixed; inset:0;
+  background: rgba(16,38,63,0.5);
+  z-index:35;
+}
+.overlay.is-visible{ display:block; }
+
+.skip-link{
+  position:absolute; left:-999px; top:0;
+  background:#fff; color:var(--ink); padding:10px 16px; z-index:100;
+}
+.skip-link:focus{ left:10px; top:10px; }
+
+/* ==========================================================================
+   MARCA D'ÁGUA — autoria @prigeosc
+   Fixa nos cantos da tela em todas as páginas, para identificar a autoria
+   do material e dificultar cópias sem crédito.
+   ========================================================================== */
+.wm{
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+  opacity: 0.62;
+  filter: drop-shadow(0 1px 4px rgba(0,0,0,0.35));
+  user-select:none;
+}
+.wm img{
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 15%;
+  border: 2px solid rgba(255,255,255,0.85);
+  background:#10263f;
+}
+.wm span{
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing:.02em;
+  color: var(--ink);
+  background: rgba(238,241,236,0.82);
+  padding: 1px 6px;
+  border-radius: 8px;
+  white-space:nowrap;
+}
+.wm--tl{ top:10px; left:10px; }
+.wm--tr{ top:10px; right:10px; }
+.wm--bl{ bottom:10px; left:10px; }
+.wm--br{ bottom:10px; right:10px; }
+
+@media (max-width: 900px){
+  .wm img{ width:34px; height:34px; }
+  .wm span{ font-size:0.56rem; }
+  .wm--tl, .wm--bl{ left:6px; }
+  .wm--tr, .wm--br{ right:6px; }
+}
+
+
+/* ==========================================================================
+   PÁGINA "JOGOS"
+   ========================================================================== */
+.games-grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap:16px;
+  margin-top:8px;
+}
+.game-card{
+  display:flex;
+  gap:14px;
+  align-items:flex-start;
+  background: var(--paper-2);
+  border:1px solid var(--line);
+  border-radius: var(--radius-l);
+  padding:18px;
+  text-decoration:none;
+  box-shadow: var(--shadow-card);
+  transition: border-color .15s, transform .15s;
+}
+.game-card:hover{ border-color: var(--gold); transform: translateY(-2px); }
+.game-card__icon{
+  flex-shrink:0;
+  width:46px; height:46px;
+  border-radius:12px;
+  background: var(--ink);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.4rem;
+}
+.game-card__title{
+  font-family: var(--font-display);
+  font-size:1.02rem;
+  color: var(--ink);
+  margin:0 0 4px;
+}
+.game-card__desc{
+  font-size:0.86rem;
+  color:#5a6b7a;
+  line-height:1.5;
+  margin:0 0 8px;
+}
+.game-card__cta{
+  font-family: var(--font-mono);
+  font-size:0.72rem;
+  color: var(--teal);
+  text-transform:uppercase;
+  letter-spacing:.05em;
+}
+
+/* ==========================================================================
+   PÁGINA "GEOGRAFIA COM POKÉMON"
+   ========================================================================== */
+.pokemon-grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap:20px;
+  margin-top:8px;
+}
+.pokemon-card{
+  background: var(--paper-2);
+  border:1px solid var(--line);
+  border-radius: var(--radius-l);
+  overflow:hidden;
+  box-shadow: var(--shadow-card);
+}
+.pokemon-card__slot{ position:relative; }
+.img-slot--pokemon{
+  height:200px;
+  background: linear-gradient(135deg, #fef6e4, #f4e6c8);
+}
+.img-slot--pokemon img{ object-fit: contain; padding:10px; }
+.img-slot--pokemon .img-slot__placeholder{
+  border-color: var(--gold);
+  background: transparent;
+  color:#9a6b1e;
+}
+.img-slot--pokemon .img-slot__label{ color:#5a3a1e; }
+.img-slot--pokemon .img-slot__hint{ color:#8a6b3e; }
+.pokemon-card__body{ padding:16px 18px 18px; }
+.pokemon-card__concept{
+  font-family: var(--font-mono);
+  font-size:0.66rem;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  color: var(--teal);
+  background: var(--teal-light);
+  display:inline-block;
+  padding:3px 9px;
+  border-radius:20px;
+  margin:0 0 8px;
+}
+.pokemon-card__name{
+  font-family: var(--font-display);
+  font-size:1.15rem;
+  color: var(--ink);
+  margin:0 0 6px;
+}
+.pokemon-card__text{
+  font-size:0.9rem;
+  line-height:1.6;
+  color:#3a4b5c;
+  margin:0;
+}
+
+</style>
+</head>
+<body>
+
+<a href="#view" class="skip-link">Pular para o conteúdo</a>
+
+<!-- ===================== MARCA D'ÁGUA — AUTORIA @prigeosc =====================
+     Aparece nos quatro cantos da tela, em todas as páginas, para identificar
+     a autoria original do material e evitar cópias sem crédito ao criador. -->
+<div class="wm wm--tl" aria-hidden="true"><img src="data:image/jpeg;base64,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" alt=""><span>@prigeosc</span></div>
+<div class="wm wm--tr" aria-hidden="true"><img src="data:image/jpeg;base64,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" alt=""><span>@prigeosc</span></div>
+<div class="wm wm--bl" aria-hidden="true"><img src="data:image/jpeg;base64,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" alt=""><span>@prigeosc</span></div>
+<div class="wm wm--br" aria-hidden="true"><img src="data:image/jpeg;base64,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" alt=""><span>@prigeosc</span></div>
+
+<div class="app">
+
+  <!-- ===================== SIDEBAR / SUMÁRIO ===================== -->
+  <aside class="sidebar" id="sidebar" aria-label="Sumário dos capítulos">
+    <button class="sidebar__close" id="closeSidebarBtn" aria-label="Fechar menu">✕</button>
+    <div class="brand">
+      <div class="brand__compass" id="brandCompass"></div>
+      <p class="brand__title" id="brandTitle">Geografia 6º Ano</p>
+      <p class="brand__subtitle" id="brandSubtitle">Espaço, Natureza e Sociedade</p>
+    </div>
+    <ul class="toc" id="tocList"></ul>
+  </aside>
+
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ===================== CONTEÚDO PRINCIPAL ===================== -->
+  <div class="main">
+    <div class="topbar">
+      <button class="topbar__menu" id="menuBtn" aria-label="Abrir menu de capítulos">☰</button>
+      <div class="progress" role="progressbar" aria-label="Progresso do curso" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress__bar" id="progressBar"></div>
+      </div>
+      <span class="progress__label" id="progressLabel">0/20</span>
+    </div>
+
+    <main class="view" id="view" tabindex="-1"></main>
+  </div>
+
+</div>
+
+<!-- ===================== LIGHTBOX (ampliar imagem) ===================== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Imagem ampliada">
+  <button class="lightbox__close" id="lightboxClose" aria-label="Fechar imagem ampliada">✕</button>
+  <div class="lightbox__scroll" id="lightboxScroll">
+    <img class="lightbox__img" id="lightboxImg" src="" alt="">
+  </div>
+  <p class="lightbox__hint">Toque na imagem para ampliar ainda mais · Esc ou ✕ para fechar</p>
+</div>
+
+<script>
+/* ==========================================================================
+   GEOGRAFIA 6º ANO — Espaço, Natureza e Sociedade
+   Arquivo de conteúdo (dados). 20 capítulos, cada um com um único tema central.
+   ========================================================================== */
+
+const COURSE = {
+  title: "Geografia: Espaço, Natureza e Sociedade",
+  subtitle: "Compreendendo o Espaço e o Lugar",
+  grade: "Geografia · 6º ano",
+  intro: {
+    kicker: "Abertura",
+    title: "Geografia: Espaço, Natureza e Sociedade",
+    lead: "A Geografia estuda como as pessoas se relacionam com o espaço em que vivem: como representamos esse espaço em mapas, como a paisagem se transforma, como a natureza funciona (relevo, solo, clima, água, vegetação) e como tudo isso se conecta com o nosso dia a dia, da nossa rua até o Brasil inteiro."
+  },
+  closing: {
+    kicker: "Encerramento",
+    title: "Entendendo Nosso Mundo",
+    lead: "Do mapa mais simples até os grandes biomas brasileiros, tudo o que estudamos mostra a mesma ideia: o espaço geográfico é resultado da relação entre a natureza e as pessoas. Observar o lugar onde vivemos com esse novo olhar é o primeiro passo para cuidar melhor dele."
+  }
+};
+
+/* ==========================================================================
+   JOGOS — edite esta lista com os links reais dos jogos da turma no GitHub
+   ========================================================================== */
+const GAMES = [
+  {
+    icon: "🗺️",
+    title: "Territórios da Mente",
+    description: "O mundo perdeu suas ações. O Espaço Geográfico colapsou num Não-Lugar cinzento, sem identidade, sem memória, sem fluxos. Só você pode restaurar cada categoria — Lugar, Paisagem, Território, Região — e devolver ao Espaço sua totalidade.",
+    url: "https://prigeosc.github.io/territoriosdamente/"
+  },
+{
+    icon: "🌍",
+    title: "Projeções Cartográficas",
+    description: "Todo mapa plano deforma um pouco o globo. Veja no mapa-múndi real como as famílias cilíndrica, cônica e azimutal distorcem os continentes — e teste se você reconhece cada uma.",
+    url: "https://prigeosc.github.io/projecoescartograficas/"
+  },
+{
+    icon: "🌍",
+    title: "Distorções Cartográficas",
+    description: "Arraste o slider e veja os continentes se deformarem em tempo real. Depois, vista o chapéu de detetive e descubra qual projeção foi usada só com pistas.",
+    url: " https://prigeosc.github.io/detetive-e-distorcao-ao-vivo/"
+  },
+{
+    icon: "⚒️",
+    title: "TRILHA SOLO",
+    description: "Identifique os agentes formadores do relevo; na Fase 2, classifica diferentes formas de relevo; e na Fase 3, monta um perfil do solo, reconhecendo seus horizontes e processos de formação.",
+    url: "https://prigeosc.github.io/trilhasolo/"
+  },
+{
+    icon: "🎁",
+    title: "Batalha de Intemperismo",
+    description: "A treinadora Prigeosc Viajou até a base do Parthenon para provar que nenhuma rocha resiste ao tempo. Comanda uma equipe de quatro Intemperis — criaturas que representam os processos que desgastam a crosta terrestre.",
+    url: "https://prigeosc.github.io/batalhaintemperismo/"
+  },
+{
+    icon: "🏃🏾‍♀️",
+    title: "CORRIDA PARA O CENTRO",
+    description: "Toda família tem seus motivos para migrar. Vamos ver quem chega primeiro à cidade — e por quê!.",
+    url: "https://prigeosc.github.io/corridaparaocentro/"
+  },
+{
+    icon: "🌆",
+    title: "POKECIDADE",
+    description: "PokéCidade — Da Rota à Metrópole é um jogo educativo sobre urbanização. O aluno transforma uma vila rural em cidade, construindo fazendas, fábricas, casas, escolas e estações de tratamento. O jogo simula êxodo rural, poluição, superlotação e felicidade, com quizzes e diagnóstico final sobre o crescimento urbano.",
+    url: "https://prigeosc.github.io/pokecidade/"
+  },
+{
+    icon: "🕹️",
+    title: "CAÇA AO POLUIDOR",
+    description: "Explore uma cidade para identificar fontes de poluição. Ao encontrar fábricas e outros pontos críticos, deve propor soluções, como saneamento e áreas verdes, aprendendo de forma interativa sobre impactos ambientais e sustentabilidade.",
+    url: "https://prigeosc.github.io/cacapoluidor/"
+  },
+{
+    icon: "🌪️",
+    title: "TRILHA CLIMA",
+    description: "Quatro estações com a Prigeosc: ajuste os elementos do tempo, viaje pelo mundo entendendo os fatores climáticos, investigue fenômenos e monte a linha do tempo de um furacão.",
+    url: "https://prigeosc.github.io/trilhaclima/"
+  },
+{
+    icon: "💧",
+    title: "GUARDIÃO DAS ÁGUAS",
+    description: "Três fases para explorar rios, bacias hidrográficas e o que é preciso para proteger as águas do Brasil e do mundo — com a Prigeosc como guia.",
+    url: "https://prigeosc.github.io/guardiaodasaguas/"
+  },
+{
+    icon: "🌫️",
+    title: "MISSÃO ATMOSFÉRICA",
+    description: "Cinco fenômenos atmosféricos, cinco estações de missão. Em cada uma você vai investigar não só como o fenômeno funciona, mas quem produz, quem se beneficia e quem paga a conta. Escolha uma estação no mapa abaixo pra começar.",
+    url: "https://prigeosc.github.io/missaoatmosfera/"
+  },
+{
+    icon: "🚧",
+    title: "MISSÃO MOBILIDADE 2050",
+    description: "A cidade de GeoCity enfrenta uma crise sem precedentes. O trânsito está paralisado. A poluição atingiu níveis críticos. Os combustíveis fósseis estão no fim. Você é a PriGeoSC, agente especialista em geografía e transportes. Reconstrua o Sistema de Mobilidade do Futuro dominando os 5 modais de transporte e enfrentando a Transição Energética.",
+    url: "https://prigeosc.github.io/geocitymobilidade/"
+  },
+{
+    icon: "🌱",
+    title: "BIOMAS BRASILEIROS",
+    description: "Seis jogos educativos para explorar Amazônia, Cerrado, Caatinga, Pantanal, Mata Atlântica e a história ambiental do Brasil. Toque em um jogo para começar.",
+    url: "https://prigeosc.github.io/biomas-brasileiros/"
+  },
+{
+    icon: "🚨",
+    title: "PROJETO DEFESA",
+    description: "O jogo treina alunos como Agentes Mirins da Defesa Civil através de 6 fases interativas sobre prevenção de riscos, planeamento urbano, evacuação e combate a *fake news*, com um mural de medalhas e contatos de emergência.",
+    url: "https://prigeosc.github.io/projetodefesaph/"
+  }
+];
+
+/* ==========================================================================
+   GEOGRAFIA COM POKÉMON — edite/acrescente seus próprios exemplos
+   ========================================================================== */
+const POKEMON_TOPICS = [
+  {
+    pokemon: "Agro-mon",
+    concept: "Evolução agrícola",
+    explanation: "Da enxada ao robô, 'Agro-Mon' é a evolução da evolução, ilustrando a milenar jornada tecnológica da agricultura."
+  },
+  {
+    pokemon: "Batalha Agentes formadores do relevo",
+    concept: "Batalha Pokémon",
+    explanation: "Uma batalha épica onde o fogo incandescente dos vulcões e terremotos enfrenta a força devastadora das tempestades e da erosão para transformar e esculpir a superfície da Terra."
+  },
+  {
+    pokemon: "Batalha entre os Pokémons do intemperismo",
+    concept: "Batalha Pokémon",
+    explanation: "'Rockyshard' físico tenta quebrar e fragmentar, o 'Acidroot' químico tenta dissolver e corroer, e o 'Fungrove' biológico usa organismos para penetrar e desgastar a rocha, cada um com seus próprios ataques específicos para dominar o terreno"
+  },
+{
+    pokemon: "Batalha entre os Pokémons do Movimento do Solo",
+    concept: "Batalha Pokémon",
+    explanation: "Uma batalha geológica onde o poder bruto do desmoronamento, o perigo escorregadio da lama e a força imparável do deslizamento se enfrentam como titãs elementais para reformatar a paisagem."
+  },
+{
+    pokemon: "Batalha entre os Pokémons Climáticos",
+    concept: "Batalha Pokémon",
+    explanation: "Uma batalha elemental onde o calor ardente do deserto choca-se contra a tempestade elétrica, tudo sob a manipulação invisível, mas poderosa, da pressão atmosférica."
+  },
+{
+    pokemon: "Batalha entre os Pokémons Climáticos",
+    concept: "Batalha Pokémon",
+    explanation: "Quatro cartas colecionáveis de Pokémon, representam forças geográficas e meteorológicas como Massas de Ar e Maritimidade para uma Batalha de Climas"
+  },
+{
+    pokemon: "Batalha entre os Pokémons Climáticos",
+    concept: "Batalha Pokémon",
+    explanation: "Quatro cartas colecionáveis de Pokémon, representam forças geográficas e meteorológicas como circulação atmosférica e correntes marítimas para uma Batalha de Climas"
+  }
+];
+
+const CHAPTERS = [
+// ---------------------------------------------------------------- CAP 1
+{
+  id: "cap01",
+  number: 1,
+  block: "Representação do Espaço",
+  title: "Mapas e Plantas: Representando o Espaço",
+  lead: "Antes de estudar qualquer lugar do mundo, precisamos aprender a lê-lo em um mapa. Mapas são desenhos que representam o espaço real de forma reduzida — e saber lê-los é uma das primeiras ferramentas da Geografia.",
+  sections: [
+    {
+      heading: "Por que os mapas são importantes?",
+      body: "Os mapas ajudam a localizar lugares, planejar viagens, entender distâncias e até tomar decisões importantes, como onde construir uma escola ou um hospital. Eles existem há milhares de anos, desde os primeiros desenhos feitos por povos antigos.",
+      bullets: []
+    },
+    {
+      heading: "Elementos essenciais de um mapa",
+      body: "Todo mapa bem-feito precisa ter alguns elementos básicos para ser compreendido corretamente.",
+      bullets: [
+        "Título: informa o que o mapa está representando",
+        "Legenda: explica o significado de símbolos e cores usados",
+        "Escala: mostra a relação entre o tamanho do desenho e o tamanho real",
+        "Orientação (rosa dos ventos): indica os pontos cardeais, como o Norte"
+      ]
+    },
+    {
+      heading: "Planta: o mapa da vizinhança",
+      body: "Uma planta é um tipo de mapa que representa uma área pequena com riqueza de detalhes, como a planta de uma casa, de uma escola ou de um bairro.",
+      bullets: []
+    }
+  ],
+  news: {
+    date: "Atual",
+    text: "Hoje, a maioria das pessoas usa mapas digitais no celular para se localizar, mas os elementos básicos continuam os mesmos de sempre: título, legenda, escala e orientação — só que agora atualizados automaticamente por satélite."
+  },
+  extra: {
+    title: "Você sabia?",
+    text: "Os mapas mais antigos que se tem notícia têm milhares de anos e eram desenhados em tábuas de argila ou pedra — muito antes da invenção do papel."
+  },
+  quiz: [
+    {
+      type: "mc",
+      q: "Qual elemento do mapa explica o significado dos símbolos e cores utilizados?",
+      options: ["Escala", "Legenda", "Título", "Rosa dos ventos"],
+      correct: 1,
+      explain: "A legenda é o elemento do mapa responsável por explicar o significado de símbolos, cores e outras representações usadas no desenho."
+    },
+    {
+      type: "tf",
+      q: "Uma planta é um tipo de mapa que representa uma área pequena com muitos detalhes, como uma casa ou uma escola.",
+      correct: true,
+      explain: "A planta é exatamente isso: um mapa de uma área pequena, desenhado com riqueza de detalhes."
+    }
+  ]
+},
+
+// ---------------------------------------------------------------- CAP 2
+{
+  id: "cap02",
+  number: 2,
+  block: "Representação do Espaço",
+  title: "Escala: Relação entre Real e Representação",
+  lead: "Como cabe o mundo inteiro dentro de um mapa pequeno de papel? A resposta está na escala — o número que conta quantas vezes o espaço real foi reduzido para caber no desenho.",
+  sections: [
+    {
+      heading: "O que é escala?",
+      body: "Escala é a relação matemática entre o tamanho de algo no mapa (ou planta) e o seu tamanho real no mundo. Ela indica quantas vezes o espaço real foi reduzido para caber no papel ou na tela.",
+      bullets: ["Uma escala de 1:100 significa que cada 1 cm no mapa representa 100 cm (1 metro) na realidade"]
+    },
+    {
+      heading: "Localizando um ponto no espaço",
+      body: "Para localizar qualquer lugar na Terra com precisão, usamos um sistema de linhas imaginárias: os paralelos (linhas horizontais, como a linha do Equador) e os meridianos (linhas verticais, como o Meridiano de Greenwich).",
+      bullets: []
+    },
+    {
+      heading: "Coordenadas geográficas",
+      body: "O cruzamento entre paralelos e meridianos forma as coordenadas geográficas: latitude (distância ao norte ou sul da linha do Equador) e longitude (distância a leste ou oeste do Meridiano de Greenwich). Com essas duas informações, é possível localizar qualquer ponto do planeta.",
+      bullets: []
+    }
+  ],
+  news: {
+    date: "Atual",
+    text: "Os aplicativos de GPS do celular usam exatamente o sistema de coordenadas geográficas (latitude e longitude) para calcular sua localização exata em qualquer lugar do planeta, em tempo real."
+  },
+  extra: {
+    title: "Você sabia?",
+    text: "O Meridiano de Greenwich passa por um observatório em Londres, na Inglaterra, e foi escolhido internacionalmente como o ponto de partida (longitude 0°) para localizar qualquer lugar do mundo."
+  },
+  quiz: [
+    {
+      type: "mc",
+      q: "Em um mapa com escala 1:100, cada 1 cm no papel representa quantos centímetros na realidade?",
+      options: ["1 cm", "10 cm", "100 cm", "1000 cm"],
+      correct: 2,
+      explain: "Na escala 1:100, cada 1 cm desenhado no mapa corresponde a 100 cm (1 metro) no espaço real."
+    },
+    {
+      type: "match",
+      q: "Associe cada linha imaginária à sua descrição correta.",
+      pairs: [
+        { left: "Paralelo", right: "Linha horizontal, como a linha do Equador" },
+        { left: "Meridiano", right: "Linha vertical, como o Meridiano de Greenwich" },
+        { left: "Coordenadas geográficas", right: "Cruzamento entre latitude e longitude" }
+      ],
+      explain: "Paralelos são linhas horizontais, meridianos são linhas verticais, e as coordenadas geográficas surgem do cruzamento entre latitude e longitude."
+    }
+  ]
+},
+
+// ---------------------------------------------------------------- CAP 3
+{
+  id: "cap03",
+  number: 3,
+  block: "Espaço Geográfico",
+  title: "Elementos da Paisagem e Construção do Espaço Geográfico",
+  lead: "Toda paisagem que vemos ao nosso redor conta uma história: parte dela é obra da natureza, parte é obra das pessoas. Aprender a separar essas duas influências é o começo para entender o espaço geográfico.",
+  sections: [
+    {
+      heading: "Paisagem natural e paisagem humanizada",
+      body: "Paisagem natural é aquela sem qualquer interferência humana visível, como uma floresta intocada. Paisagem humanizada (ou cultural) é aquela transformada pela ação das pessoas, como uma cidade, uma plantação ou uma estrada.",
+      bullets: []
+    },
+    {
+      heading: "Agentes de transformação da paisagem",
+      body: "As paisagens mudam com o tempo, tanto por ação da natureza (chuva, vento, rios) quanto por ação humana (construções, desmatamento, agricultura).",
+      bullets: []
+    },
+    {
+      heading: "O que é espaço geográfico?",
+      body: "Espaço geográfico é o resultado da interação constante entre a natureza e a sociedade ao longo do tempo — é a paisagem natural transformada pelo trabalho humano, somada a tudo que ela representa: cultura, economia e história.",
+      bullets: []
+    }
+  ],
+  news: {
+    date: "Atual",
+    text: "Imagens de satélite atuais permitem observar, ano após ano, como paisagens naturais se transformam em paisagens humanizadas — por exemplo, mostrando o avanço de cidades e plantações sobre áreas antes cobertas por vegetação nativa."
+  },
+  extra: {
+    title: "Você sabia?",
+    text: "É muito raro encontrar hoje uma paisagem 100% natural, sem qualquer interferência humana — mesmo florestas distantes já sofrem efeitos indiretos, como as mudanças climáticas causadas pela ação do ser humano em outros lugares do planeta."
+  },
+  quiz: [
+    {
+      type: "mc",
+      q: "O que caracteriza uma paisagem humanizada?",
+      options: ["Ausência total de vegetação", "Transformação causada pela ação das pessoas", "Presença exclusiva de animais selvagens", "Localização apenas em áreas rurais"],
+      correct: 1,
+      explain: "Paisagem humanizada é aquela transformada pela ação humana, como cidades, plantações e estradas."
+    },
+    {
+      type: "tf",
+      q: "O espaço geográfico é resultado apenas da natureza, sem qualquer influência da sociedade.",
+      correct: false,
+      explain: "O espaço geográfico é justamente o resultado da interação entre natureza e sociedade, e não apenas da natureza isolada."
+    }
+  ]
+},
+
+// ---------------------------------------------------------------- CAP 4
+{
+  id: "cap04",
+  number: 4,
+  block: "Espaço Geográfico",
+  title: "Lugar: Espaço de Vínculos Afetivos",
+  lead: "Existe uma diferença entre um espaço qualquer e um \"lugar\": o lugar é o pedaço do mundo com o qual criamos memórias e afeto — a nossa rua, nosso bairro, nossa cidade.",
+  sections: [
+    {
+      heading: "O que é \"lugar\" para a Geografia?",
+      body: "Lugar é o espaço vivido, carregado de significados afetivos, memórias e identidade para quem o habita. Diferente de um espaço qualquer, o lugar tem valor emocional para as pessoas que se relacionam com ele.",
+      bullets: []
+    },
+    {
+      heading: "A relação das pessoas com o lugar",
+      body: "Cada pessoa desenvolve uma relação única com os lugares onde vive, estuda ou passa momentos importantes — o que faz do lugar um conceito muito pessoal dentro da Geografia.",
+      bullets: []
+    }
+  ],
+  news: {
+    date: "Atual",
+    text: "Muitos estudos de Geografia hoje partem justamente do lugar onde os alunos vivem — como o bairro ou o município — para depois expandir a compreensão até o estado, o país e o mundo, exatamente como você está fazendo neste material."
+  },
+  extra: {
+    title: "Você sabia?",
+    text: "A Ponte do Imaruim, em Palhoça (SC), é um exemplo de lugar com forte valor afetivo e histórico para a comunidade local — construções e espaços assim ajudam a formar a identidade de uma cidade."
+  },
+  quiz: [
+    {
+      type: "mc",
+      q: "O que diferencia um \"lugar\" de um espaço qualquer, na Geografia?",
+      options: ["O tamanho do território", "O valor afetivo e a identidade que as pessoas atribuem a ele", "A quantidade de prédios construídos", "A distância até a capital do estado"],
+      correct: 1,
+      explain: "O lugar se diferencia por carregar valor afetivo, memórias e identidade para as pessoas que se relacionam com ele, e não apenas por características físicas."
+    },
+    {
+      type: "tf",
+      q: "A relação das pessoas com um lugar é sempre igual, independente da história de vida de cada uma.",
+      correct: false,
+      explain: "Pelo contrário: cada pessoa desenvolve uma relação única e pessoal com os lugares, de acordo com suas próprias vivências e memórias."
+    }
+  ]
+},
+
+// ---------------------------------------------------------------- CAP 5
+{
+  id: "cap05",
+  number: 5,
+  block: "Economia",
+  title: "Industrialização: Produção e Transformação",
+  lead: "Praticamente tudo que usamos no dia a dia — roupas, celulares, móveis — passou por alguma fábrica antes de chegar até nós. Esse processo de produção em grande escala tem um nome: industrialização.",
+  sections: [
+    {
+      heading: "O que é industrialização?",
+      body: "Industrialização é o processo de produção de bens em grande escala, usando máquinas e uma organização do trabalho dividida em etapas, diferente da produção artesanal feita à mão.",
+      bullets: []
+    },
+    {
+      heading: "A Revolução Industrial",
+      body: "A industrialização começou a se espalhar pelo mundo a partir da Revolução Industrial, na Inglaterra do século XVIII, quando surgiram as primeiras grandes fábricas movidas a máquinas a vapor.",
+      bullets: []
+    },
+    {
+      heading: "Impactos da industrialização",
+      body: "A industrialização trouxe mais produtos disponíveis e novos empregos, mas também gerou impactos como poluição, forte crescimento das cidades e mudanças profundas no modo de vida das pessoas.",
+      bullets: []
+    }
+  ],
+  news: {
+    date: "Atual",
+    text: "Hoje, fábricas cada vez mais automatizadas usam robôs e inteligência artificial na linha de produção — uma nova fase da industrialização, que exige trabalhadores com outras habilidades, mais ligadas à tecnologia."
+  },
+  extra: {
+    title: "Você sabia?",
+    text: "Antes da industrialização, praticamente tudo era feito à mão, de forma artesanal — um único par de sapatos podia levar dias inteiros para ficar pronto. Com as fábricas, esse tempo caiu drasticamente."
+  },
+  quiz: [
+    {
+      type: "mc",
+      q: "Onde teve início a Revolução Industrial, no século XVIII?",
+      options: ["Estados Unidos", "Inglaterra", "Brasil", "China"],
+      correct: 1,
+      explain: "A Revolução Industrial teve início na Inglaterra, no século XVIII, com o surgimento das primeiras grandes fábricas movidas a máquinas a vapor."
+    },
+    {
+      type: "tf",
+      q: "A industrialização trouxe apenas benefícios, sem nenhum tipo de impacto negativo.",
+      correct: false,
+      explain: "Apesar dos benefícios, como mais produtos e empregos, a industrialização também trouxe impactos negativos, como poluição e crescimento desordenado das cidades."
+    }
+  ]
+},
+
+// ---------------------------------------------------------------- CAP 6
+{
+  id: "cap06",
+  number: 6,
+  block: "Economia",
+  title: "Agropecuária: Alimentando o Mundo",
+  lead: "Cada alimento que chega à sua mesa passou primeiro pelo trabalho no campo. A agropecuária — junção de agricultura e pecuária — é a atividade responsável por alimentar o mundo inteiro.",
+  sections: [
+    {
+      heading: "O que é agropecuária?",
+      body: "Agropecuária é o conjunto de atividades de produção agrícola (cultivo de plantas) e pecuária (criação de animais), fundamentais para alimentar a população mundial.",
+      bullets: []
+    },
+    {
+      heading: "Produção tradicional x produção moderna",
+      body: "A produção tradicional é feita em pequena escala, muitas vezes de forma manual e para consumo local (agricultura familiar). Já a produção moderna usa máquinas, tecnologia e é voltada, em grande parte, para exportação em larga escala.",
+      bullets: []
+    },
+    {
+      heading: "A grande revolução agropecuária",
+      body: "Avanços como máquinas agrícolas, sementes melhoradas e novas técnicas de irrigação permitiram um enorme aumento na produção de alimentos nas últimas décadas, tanto no Brasil quanto no mundo.",
+      bullets: []
+    }
+  ],
+  news: {
+    date: "Atual",
+    text: "O Brasil é hoje um dos maiores produtores agrícolas do mundo, com destaque para soja, milho, café e carne — resultado direto dos avanços tecnológicos da agropecuária moderna nas últimas décadas."
+  },
+  extra: {
+    title: "Você sabia?",
+    text: "A agricultura familiar, mesmo produzindo em pequena escala, é responsável por boa parte dos alimentos que vão diretamente para a mesa dos brasileiros, como frutas, verduras e legumes."
+  },
+  quiz: [
+    {
+      type: "mc",
+      q: "O que caracteriza a produção agropecuária moderna, diferente da tradicional?",
+      options: ["Uso exclusivo de ferramentas manuais", "Uso de máquinas e tecnologia, voltada à exportação em larga escala", "Produção apenas para consumo da própria família", "Ausência total de tecnologia"],
+      correct: 1,
+      explain: "A produção moderna se caracteriza pelo uso de máquinas e tecnologia, sendo voltada, em grande parte, à exportação em larga escala."
+    },
+    {
+      type: "tf",
+      q: "A agricultura familiar não tem qualquer importância para a alimentação da população brasileira.",
+      correct: false,
+      explain: "Pelo contrário: a agricultura familiar é responsável por boa parte dos alimentos que chegam diretamente à mesa dos brasileiros."
+    }
+  ]
+},
+
+// ---------------------------------------------------------------- CAP 7
+{
+  id: "cap07",
+  number: 7,
+  block: "Economia",
+  title: "Comércio: A Troca de Bens",
+  lead: "Da feira do bairro às exportações internacionais, o comércio é a atividade que conecta quem produz a quem consome. Ele movimenta a economia de qualquer cidade, estado ou país.",
+  mindmapCount: 2,
+  mindmapLabels: ["Mapa mental — Economia regional e mercado de trabalho", "Mapa mental — Comércio internacional e exportações"],
+  sections: [
+    {
+      heading: "O que é comércio?",
+      body: "Comércio é a atividade de compra e venda de produtos e serviços entre pessoas, empresas ou países. É uma das atividades econômicas mais antigas da humanidade.",
+      bullets: []
+    },
+    {
+      heading: "Setores essenciais da economia",
+      body: "Além do comércio de produtos, setores como educação, saúde e transporte também fazem parte da economia de serviços, essenciais para o funcionamento de qualquer cidade.",
+      bullets: []
+    },
+    {
+      heading: "Comércio de serviços: motor da economia",
+      body: "O setor de serviços (comércio, transporte, educação, saúde, tecnologia) é hoje um dos principais motores econômicos de muitas cidades e regiões, gerando grande parte dos empregos.",
+      bullets: []
+    },
+    {
+      heading: "O comércio internacional",
+      body: "Além do comércio dentro do próprio país, o Brasil também exporta produtos para outros países ao redor do mundo, conectando a economia brasileira ao comércio internacional.",
+      bullets: []
+    }
+  ],
+  news: {
+    date: "Atual",
+    text: "O comércio eletrônico (compras pela internet) cresce cada vez mais no Brasil e no mundo, mudando a forma como as pessoas compram produtos e como as empresas vendem seus serviços."
+  },
+  extra: {
+    title: "Você sabia?",
+    text: "Muito antes da invenção do dinheiro, o comércio já existia através do escambo — a troca direta de um produto por outro, sem uso de moedas."
+  },
+  quiz: [
+    {
+      type: "mc",
+      q: "O que é comércio, em termos econômicos?",
+      options: ["A produção de matérias-primas", "A compra e venda de produtos e serviços", "Apenas a fabricação de produtos em fábricas", "A construção de estradas e portos"],
+      correct: 1,
+      explain: "Comércio é a atividade de compra e venda de produtos e serviços entre pessoas, empresas ou países."
+    },
+    {
+      type: "tf",
+      q: "O setor de serviços, como comércio, transporte e educação, é hoje um dos principais motores econômicos de muitas cidades.",
+      correct: true,
+      explain: "O setor de serviços gera grande parte dos empregos e movimenta boa parte da economia de muitas cidades e regiões atualmente."
+    }
+  ]
+},
+
+// ---------------------------------------------------------------- CAP 8
+{
+  id: "cap08",
+  number: 8,
+  block: "Natureza",
+  title: "Elementos e Formação do Relevo",
+  lead: "Montanhas, vales, planícies e penínsulas: o relevo é o \"relevo\" (as formas) da superfície da Terra. E ele não é fixo — está sempre mudando, ainda que muito devagar.",
+  sections: [
+    {
+      heading: "Elementos do relevo",
+      body: "O relevo terrestre apresenta diversas formas: montanha (elevação acentuada), vale (depressão entre duas elevações), planície (área plana e baixa), planalto (área elevada e plana), península (terra cercada de água em quase toda sua volta), cabo (ponta de terra que avança sobre o mar) e arquipélago (conjunto de ilhas).",
+      bullets: []
+    },
+    {
+      heading: "Agentes internos formadores do relevo",
+      body: "Os agentes internos atuam de dentro da Terra para cima, moldando o relevo por meio de movimentos das placas tectônicas, como terremotos, vulcões e o próprio deslocamento lento dos continentes.",
+      bullets: []
+    },
+    {
+      heading: "Agentes externos formadores do relevo",
+      body: "Já os agentes externos atuam na superfície, \"desgastando\" o relevo aos poucos: chuva, vento, variação de temperatura e ação de rios, no processo conhecido como intemperismo e erosão.",
+      bullets: []
+    }
+  ],
+  news: {
+    date: "Atual",
+    text: "Terremotos registrados ao redor do mundo continuam mostrando, na prática, como os agentes internos do relevo — o movimento das placas tectônicas — seguem ativos e moldando a superfície da Terra até hoje."
+  },
+  extra: {
+    title: "Você sabia?",
+    text: "As montanhas mais altas do mundo, como o Himalaia, ainda estão crescendo lentamente, alguns milímetros por ano, por causa do choque contínuo entre placas tectônicas."
+  },
+  quiz: [
+    {
+      type: "mc",
+      q: "O que são agentes externos formadores do relevo?",
+      options: ["Movimentos das placas tectônicas", "Chuva, vento e variação de temperatura, que desgastam o relevo aos poucos", "Apenas os vulcões", "A gravidade da Lua"],
+      correct: 1,
+      explain: "Os agentes externos, como chuva, vento e variação de temperatura, atuam na superfície desgastando o relevo aos poucos, em processos como o intemperismo e a erosão."
+    },
+    {
+      type: "match",
+      q: "Associe cada elemento do relevo à sua definição correta.",
+      pairs: [
+        { left: "Península", right: "Terra cercada de água em quase toda a volta" },
+        { left: "Planície", right: "Área plana e baixa" },
+        { left: "Arquipélago", right: "Conjunto de ilhas" }
+      ],
+      explain: "Península é terra cercada de água quase totalmente, planície é uma área plana e baixa, e arquipélago é um conjunto de ilhas próximas."
+    }
+  ]
+},
+
+// ---------------------------------------------------------------- CAP 9
+{
+  id: "cap09",
+  number: 9,
+  block: "Natureza",
+  title: "Formação do Solo",
+  lead: "O solo que pisamos todos os dias não existiu sempre daquela forma — ele é resultado de um processo lentíssimo de transformação de rochas, que pode levar milhares de anos.",
+  sections: [
+    {
+      heading: "Formação do solo e intemperismo",
+      body: "O solo se forma a partir da decomposição lenta das rochas, processo chamado de intemperismo, causado pela ação do clima, da água, dos seres vivos e do tempo.",
+      bullets: []
+    },
+    {
+      heading: "A importância do solo",
+      body: "O solo é essencial para a agricultura, para a vida de plantas e animais, e para a filtragem da água que abastece rios e lençóis subterrâneos.",
+      bullets: []
+    },
+    {
+      heading: "Degradação e movimentos de solo",
+      body: "Práticas inadequadas de uso da terra podem causar degradação do solo, incluindo erosão, perda de fertilidade e até movimentos de massa, como deslizamentos de terra em encostas.",
+      bullets: []
+    },
+    {
+      heading: "Aquíferos: água escondida no solo",
+      body: "Aquíferos são grandes reservatórios de água doce armazenados no subsolo, entre camadas de rocha — uma fonte importante de água para consumo humano e para a agricultura.",
+      bullets: []
+    }
+  ],
+  news: {
+    date: "Atual",
+    text: "Deslizamentos de terra continuam sendo um risco real em épocas de chuvas fortes, especialmente em encostas ocupadas de forma irregular — um lembrete da importância de cuidar do solo e do planejamento urbano."
+  },
+  extra: {
+    title: "Você sabia?",
+    text: "O Aquífero Guarani, um dos maiores reservatórios de água subterrânea do mundo, está localizado sob partes do Brasil, Argentina, Paraguai e Uruguai."
+  },
+  quiz: [
+    {
+      type: "mc",
+      q: "O que é o intemperismo?",
+      options: ["Um tipo de vulcão", "O processo de decomposição lenta das rochas que forma o solo", "Um instrumento de medir chuva", "Um tipo de relevo"],
+      correct: 1,
+      explain: "Intemperismo é o processo lento de decomposição das rochas, causado por clima, água, seres vivos e tempo, que dá origem ao solo."
+    },
+    {
+      type: "tf",
+      q: "Aquíferos são reservatórios de água doce armazenados no subsolo.",
+      correct: true,
+      explain: "Aquíferos são exatamente isso: grandes reservatórios de água doce armazenados no subsolo, entre camadas de rocha."
+    }
+  ]
+},
+
+// ---------------------------------------------------------------- CAP 10
+{
+  id: "cap10",
+  number: 10,
+  block: "Natureza",
+  title: "Clima: Condições Atmosféricas Constantes",
+  lead: "Tempo e clima não são a mesma coisa: o tempo muda de um dia para o outro, mas o clima é o padrão que se repete ano após ano em uma região — e ele molda tudo, da vegetação ao jeito de viver das pessoas.",
+  sections: [
+    {
+      heading: "O que é clima?",
+      body: "Clima é o conjunto de condições atmosféricas (temperatura, chuva, vento, umidade) que se repetem em uma região ao longo de muitos anos — diferente do tempo, que é a condição atmosférica de um único dia.",
+      bullets: []
+    },
+    {
+      heading: "Movimento de rotação e estações do ano",
+      body: "O movimento de translação da Terra ao redor do Sol, combinado com a inclinação do eixo terrestre, é responsável pela existência das quatro estações do ano: verão, outono, inverno e primavera.",
+      bullets: []
+    },
+    {
+      heading: "Elementos climáticos",
+      body: "O clima de uma região é definido por diferentes elementos que atuam juntos.",
+      bullets: [
+        "Temperatura: o quão quente ou frio está o ar",
+        "Precipitação: quantidade de chuva, neve ou granizo",
+        "Umidade: quantidade de vapor de água presente no ar",
+        "Ventos: deslocamento das massas de ar"
+      ]
+    },
+    {
+      heading: "Fatores que influenciam o clima",
+      body: "Diversos fatores explicam por que o clima varia tanto entre diferentes regiões: latitude, altitude, proximidade do mar, correntes marítimas e relevo, entre outros.",
+      bullets: []
+    }
+  ],
+  news: {
+    date: "Atual",
+    text: "Aplicativos de previsão do tempo usam satélites meteorológicos para prever as condições atmosféricas dos próximos dias — mas é importante lembrar: previsão de tempo é diferente de clima, que é o padrão de muitos anos."
+  },
+  extra: {
+    title: "Você sabia?",
+    text: "É a inclinação do eixo da Terra, e não a distância até o Sol, que explica as estações do ano — por isso, quando é verão no Brasil, é inverno em países do Hemisfério Norte, como os Estados Unidos."
+  },
+  quiz: [
+    {
+      type: "mc",
+      q: "Qual é a principal diferença entre tempo e clima?",
+      options: [
+        "Não existe diferença, são sinônimos",
+        "Tempo é a condição atmosférica de um dia; clima é o padrão que se repete por muitos anos",
+        "Clima muda todos os dias; tempo é fixo",
+        "Tempo só existe no verão"
+      ],
+      correct: 1,
+      explain: "Tempo é a condição atmosférica de um único dia, enquanto clima é o padrão de condições que se repete em uma região ao longo de muitos anos."
+    },
+    {
+      type: "tf",
+      q: "As estações do ano são causadas pela inclinação do eixo da Terra, e não pela distância até o Sol.",
+      correct: true,
+      explain: "A inclinação do eixo terrestre, combinada com o movimento de translação, é a verdadeira causa das estações do ano."
+    }
+  ]
+},
+
+// ---------------------------------------------------------------- CAP 11
+{
+  id: "cap11",
+  number: 11,
+  block: "Natureza",
+  title: "Diversidade dos Tipos Climáticos",
+  lead: "Do calor abafado da floresta tropical ao frio extremo dos polos, o planeta abriga uma variedade enorme de climas — e cada um deles molda uma paisagem, uma vegetação e um jeito de vida diferente.",
+  sections: [
+    {
+      heading: "Os grandes tipos climáticos",
+      body: "O planeta apresenta diferentes tipos climáticos, que variam principalmente conforme a latitude (distância da linha do Equador).",
+      bullets: [
+        "Clima tropical: quente o ano todo, com estação chuvosa e seca bem definidas",
+        "Clima temperado: quatro estações bem marcadas, com verões e invernos definidos",
+        "Clima polar: frio extremo durante quase todo o ano"
+      ]
+    },
+    {
+      heading: "Cada clima, uma paisagem",
+      body: "Cada tipo climático favorece um tipo diferente de vegetação e de vida animal — por isso o clima é um dos fatores mais importantes para entender a paisagem de qualquer lugar do mundo.",
+      bullets: []
+    }
+  ],
+  news: {
+    date: "Atual",
+    text: "As mudanças climáticas têm alterado o padrão histórico de diversos tipos climáticos ao redor do mundo, tornando algumas regiões mais secas e outras com chuvas mais intensas do que o normal registrado no passado."
+  },
+  extra: {
+    title: "Geografia com Pokémon",
+    text: "Para fixar melhor os tipos climáticos, dá uma olhada na página \"Geografia com Pokémon\", no menu — lá tem uma comparação divertida entre tipos de Pokémon e os climas do planeta!"
+  },
+  quiz: [
+    {
+      type: "mc",
+      q: "Qual tipo climático é caracterizado por calor constante e por estações chuvosa e seca bem definidas?",
+      options: ["Clima polar", "Clima temperado", "Clima tropical", "Clima frio de montanha"],
+      correct: 2,
+      explain: "O clima tropical é quente durante praticamente todo o ano, com uma estação chuvosa e outra seca bem marcadas."
+    },
+    {
+      type: "tf",
+      q: "O clima temperado é caracterizado por frio extremo durante quase todo o ano.",
+      correct: false,
+      explain: "O clima temperado tem quatro estações bem definidas (verão, outono, inverno, primavera); o frio extremo constante é característica do clima polar."
+    }
+  ]
+},
+
+// ---------------------------------------------------------------- CAP 12
+{
+  id: "cap12",
+  number: 12,
+  block: "Natureza",
+  title: "Fenômenos Climáticos e Mudanças",
+  lead: "El Niño, efeito estufa, ilhas de calor: você provavelmente já ouviu esses termos no noticiário. Eles descrevem fenômenos que estão mudando o clima do planeta — e entender cada um deles ajuda a entender o mundo de hoje.",
+  sections: [
+    {
+      heading: "El Niño e La Niña",
+      body: "El Niño é o aquecimento anormal das águas do Oceano Pacífico, que altera o clima em diversas partes do mundo, causando secas em algumas regiões e chuvas intensas em outras. La Niña é o fenômeno oposto, com resfriamento das águas do Pacífico.",
+      bullets: []
+    },
+    {
+      heading: "Efeito estufa",
+      body: "O efeito estufa é o aumento da temperatura da Terra causado pelo acúmulo de gases poluentes na atmosfera, que aprisionam o calor do sol — um processo natural, mas que vem se intensificando por causa da ação humana.",
+      bullets: []
+    },
+    {
+      heading: "Ilhas de calor e inversão térmica",
+      body: "Ilhas de calor são áreas urbanas onde a temperatura fica mais alta do que nas regiões vizinhas, por causa do asfalto, concreto e da falta de áreas verdes. Inversão térmica é um fenômeno em que o ar frio fica \"preso\" perto do solo, concentrando poluentes e prejudicando a qualidade do ar.",
+      bullets: []
+    }
+  ],
+  news: {
+    date: "2026",
+    text: "Cientistas têm monitorado de perto os efeitos do El Niño sobre o clima global, incluindo secas mais intensas em algumas regiões e chuvas acima da média em outras — reforçando como esse fenômeno natural afeta a vida de milhões de pessoas."
+  },
+  extra: {
+    title: "Você sabia?",
+    text: "As ilhas de calor urbanas podem deixar o centro de uma grande cidade vários graus mais quente do que uma área rural próxima, na mesma data e horário — um efeito direto da falta de áreas verdes e do excesso de asfalto e concreto."
+  },
+  quiz: [
+    {
+      type: "mc",
+      q: "O que é o fenômeno El Niño?",
+      options: [
+        "O resfriamento das águas do Oceano Atlântico",
+        "O aquecimento anormal das águas do Oceano Pacífico, que altera o clima mundial",
+        "Um tipo de vulcão submarino",
+        "A formação de furacões no Caribe"
+      ],
+      correct: 1,
+      explain: "El Niño é o aquecimento anormal das águas do Oceano Pacífico, que provoca alterações no clima de diversas regiões do mundo."
+    },
+    {
+      type: "tf",
+      q: "Ilhas de calor são áreas rurais onde a temperatura fica mais baixa do que nas cidades vizinhas.",
+      correct: false,
+      explain: "É o contrário: ilhas de calor são áreas urbanas onde a temperatura fica mais alta do que nas regiões vizinhas, devido ao asfalto e à falta de áreas verdes."
+    }
+  ]
+},
+
+// ---------------------------------------------------------------- CAP 13
+{
+  id: "cap13",
+  number: 13,
+  block: "Natureza",
+  title: "Hidrografia: As Águas da Terra",
+  lead: "Rios, lagos, mares e oceanos formam a hidrografia do planeta — um sistema de águas interligadas que sustenta toda forma de vida na Terra, incluindo a nossa.",
+  sections: [
+    {
+      heading: "O que é hidrografia?",
+      body: "Hidrografia é o estudo das águas presentes na superfície e no subsolo da Terra, incluindo rios, lagos, mares, oceanos e águas subterrâneas.",
+      bullets: []
+    },
+    {
+      heading: "Bacias hidrográficas",
+      body: "Uma bacia hidrográfica é a área de terra drenada por um rio principal e seus afluentes (rios menores que desaguam nele), formando um verdadeiro sistema de captação de água.",
+      bullets: []
+    },
+    {
+      heading: "As bacias hidrográficas de Santa Catarina e do Brasil",
+      body: "O Brasil possui diversas bacias hidrográficas importantes, com destaque para a Bacia Amazônica, a maior do país. Santa Catarina também tem suas próprias bacias, fundamentais para o abastecimento de água da região.",
+      bullets: []
+    }
+  ],
+  news: {
+    date: "Atual",
+    text: "A gestão das bacias hidrográficas é hoje uma prioridade em muitas regiões do Brasil, especialmente diante de períodos de seca ou de chuvas intensas, que afetam diretamente o abastecimento de água das cidades."
+  },
+  extra: {
+    title: "Você sabia?",
+    text: "A Bacia Amazônica é a maior bacia hidrográfica do mundo, drenando uma área que corresponde a quase 40% do território brasileiro."
+  },
+  quiz: [
+    {
+      type: "mc",
+      q: "O que é uma bacia hidrográfica?",
+      options: [
+        "Um tipo de relevo montanhoso",
+        "A área de terra drenada por um rio principal e seus afluentes",
+        "Um reservatório artificial de água",
+        "Um tipo de solo fértil"
+      ],
+      correct: 1,
+      explain: "Bacia hidrográfica é a área de terra drenada por um rio principal e seus afluentes, formando um sistema de captação de água."
+    },
+    {
+      type: "tf",
+      q: "A Bacia Amazônica é a maior bacia hidrográfica do mundo.",
+      correct: true,
+      explain: "A Bacia Amazônica realmente é a maior bacia hidrográfica do planeta, drenando uma enorme área do território brasileiro e de países vizinhos."
+    }
+  ]
+},
+
+// ---------------------------------------------------------------- CAP 14
+{
+  id: "cap14",
+  number: 14,
+  block: "Natureza",
+  title: "Impactos Humanos na Qualidade da Água",
+  lead: "A água é um recurso essencial — mas também é um dos mais afetados pela ação humana. Poluição, desmatamento e uso excessivo ameaçam a qualidade da água que chega até a nossa torneira.",
+  sections: [
+    {
+      heading: "Poluição da água",
+      body: "O despejo de esgoto sem tratamento, lixo e produtos químicos em rios e lagos é uma das principais causas da poluição da água, prejudicando tanto a vida aquática quanto o abastecimento humano.",
+      bullets: []
+    },
+    {
+      heading: "Desmatamento e recursos hídricos",
+      body: "O desmatamento das áreas próximas a nascentes e rios (chamadas de matas ciliares) reduz a capacidade de infiltração da água no solo e aumenta o risco de assoreamento (acúmulo de sedimentos) dos rios.",
+      bullets: []
+    },
+    {
+      heading: "Uso excessivo da água",
+      body: "O consumo exagerado de água, seja em atividades domésticas, industriais ou agrícolas, pode levar à escassez hídrica em determinadas regiões, especialmente em períodos de seca.",
+      bullets: []
+    }
+  ],
+  news: {
+    date: "Atual",
+    text: "Campanhas de conscientização sobre o uso racional da água continuam sendo promovidas em diversas cidades brasileiras, especialmente em períodos de estiagem, quando os reservatórios de abastecimento ficam mais baixos."
+  },
+  extra: {
+    title: "Você sabia?",
+    text: "A mata ciliar — vegetação que cresce nas margens de rios e lagos — funciona como um verdadeiro filtro natural, ajudando a proteger a qualidade da água e evitar erosão nas margens."
+  },
+  quiz: [
+    {
+      type: "mc",
+      q: "Qual é a função da mata ciliar, presente nas margens de rios?",
+      options: [
+        "Aumentar a poluição da água",
+        "Funcionar como um filtro natural e proteger a qualidade da água",
+        "Acelerar o assoreamento dos rios",
+        "Não tem nenhuma função ambiental relevante"
+      ],
+      correct: 1,
+      explain: "A mata ciliar funciona como um filtro natural, ajudando a proteger a qualidade da água e a evitar a erosão das margens dos rios."
+    },
+    {
+      type: "tf",
+      q: "O desmatamento próximo a rios e nascentes não tem nenhuma relação com a qualidade e a quantidade de água disponível.",
+      correct: false,
+      explain: "Pelo contrário: o desmatamento reduz a infiltração de água no solo e aumenta o risco de assoreamento dos rios, afetando diretamente a disponibilidade de água."
+    }
+  ]
+},
+
+// ---------------------------------------------------------------- CAP 15
+{
+  id: "cap15",
+  number: 15,
+  block: "Natureza",
+  title: "Florestas: O Ar-Condicionado do Planeta",
+  lead: "As florestas fazem muito mais do que abrigar animais e plantas — elas ajudam a regular a temperatura do planeta, funcionando quase como um gigantesco ar-condicionado natural.",
+  sections: [
+    {
+      heading: "O que são florestas?",
+      body: "Florestas são áreas com grande concentração de árvores e vegetação densa, essenciais para o equilíbrio ambiental do planeta.",
+      bullets: []
+    },
+    {
+      heading: "Benefícios essenciais das florestas",
+      body: "As florestas desempenham funções fundamentais para a vida na Terra.",
+      bullets: [
+        "Regulam a temperatura e o clima local e regional",
+        "Produzem oxigênio e absorvem gás carbônico (CO2)",
+        "Abrigam grande parte da biodiversidade do planeta",
+        "Protegem o solo contra erosão e ajudam na infiltração de água"
+      ]
+    }
+  ],
+  news: {
+    date: "Atual",
+    text: "A preservação de florestas como a Amazônia e a Mata Atlântica segue sendo um dos temas ambientais mais discutidos no Brasil e no mundo, por seu papel fundamental na regulação do clima global."
+  },
+  extra: {
+    title: "Você sabia?",
+    text: "Uma única árvore adulta pode absorver, em média, cerca de 22 quilos de gás carbônico (CO2) por ano — um dos motivos pelos quais as florestas são chamadas de 'pulmões do planeta'."
+  },
+  quiz: [
+    {
+      type: "mc",
+      q: "Qual das opções abaixo é um benefício essencial das florestas para o planeta?",
+      options: [
+        "Aumentar a temperatura local",
+        "Produzir oxigênio e absorver gás carbônico",
+        "Impedir a infiltração de água no solo",
+        "Reduzir a biodiversidade"
+      ],
+      correct: 1,
+      explain: "As florestas produzem oxigênio e absorvem gás carbônico (CO2), sendo essenciais para o equilíbrio climático do planeta."
+    },
+    {
+      type: "tf",
+      q: "As florestas ajudam a proteger o solo contra a erosão.",
+      correct: true,
+      explain: "As raízes das árvores e a cobertura vegetal das florestas ajudam a proteger o solo contra a erosão e favorecem a infiltração de água."
+    }
+  ]
+},
+
+// ---------------------------------------------------------------- CAP 16
+{
+  id: "cap16",
+  number: 16,
+  block: "Natureza",
+  title: "Diversidade e Formações Vegetais",
+  lead: "Savanas, tundras, estepes: o mundo tem uma variedade enorme de formações vegetais, cada uma adaptada ao clima da região onde se encontra.",
+  sections: [
+    {
+      heading: "Principais formações vegetais do mundo",
+      body: "Cada tipo de clima favorece o surgimento de uma vegetação diferente, adaptada às condições daquela região.",
+      bullets: [
+        "Savanas: vegetação de gramíneas com árvores esparsas, típica de climas tropicais com estação seca",
+        "Tundras: vegetação rasteira típica de regiões muito frias, próximas aos polos",
+        "Estepes: vegetação de gramíneas em regiões de clima seco e temperado"
+      ]
+    },
+    {
+      heading: "Impactos ambientais na vegetação mundial",
+      body: "O desmatamento, as queimadas e a expansão urbana e agrícola têm reduzido significativamente as formações vegetais originais em diversas partes do mundo, ameaçando a biodiversidade local.",
+      bullets: []
+    }
+  ],
+  news: {
+    date: "Atual",
+    text: "Diversas organizações internacionais monitoram, por meio de satélites, a distribuição das principais formações vegetais do mundo, acompanhando de perto avanços de desmatamento e queimadas em tempo real."
+  },
+  extra: {
+    title: "Você sabia?",
+    text: "As savanas africanas, como as do Serengeti, na Tanzânia, abrigam algumas das maiores migrações de animais selvagens do planeta, adaptadas ao ritmo das estações seca e chuvosa da região."
+  },
+  quiz: [
+    {
+      type: "mc",
+      q: "Qual formação vegetal é típica de regiões muito frias, próximas aos polos?",
+      options: ["Savana", "Estepe", "Tundra", "Floresta tropical"],
+      correct: 2,
+      explain: "A tundra é a vegetação rasteira típica de regiões muito frias, próximas aos polos, adaptada às baixas temperaturas."
+    },
+    {
+      type: "tf",
+      q: "O desmatamento e as queimadas não afetam as formações vegetais originais do planeta.",
+      correct: false,
+      explain: "Pelo contrário: desmatamento, queimadas e expansão urbana e agrícola reduzem significativamente as formações vegetais originais em várias partes do mundo."
+    }
+  ]
+},
+
+// ---------------------------------------------------------------- CAP 17
+{
+  id: "cap17",
+  number: 17,
+  block: "Geografia do Brasil",
+  title: "Diversidade do Relevo Brasileiro",
+  lead: "Depois de estudar o relevo do mundo todo, chegou a hora de olhar para o Brasil: um país sem grandes montanhas, mas com uma combinação única de planaltos, planícies e depressões.",
+  sections: [
+    {
+      heading: "As grandes formas de relevo do Brasil",
+      body: "O relevo brasileiro é formado, principalmente, por três grandes tipos de formação.",
+      bullets: [
+        "Planaltos: áreas elevadas e relativamente planas, cobrindo boa parte do território brasileiro",
+        "Planícies: áreas baixas e planas, geralmente próximas a rios e ao litoral, como a Planície Amazônica",
+        "Depressões: áreas rebaixadas, desgastadas ao longo de milhões de anos pela ação da erosão"
+      ]
+    },
+    {
+      heading: "Um relevo antigo e desgastado",
+      body: "Diferente de países com grandes cadeias de montanhas jovens, o relevo brasileiro é geologicamente antigo e já bastante desgastado pela ação do tempo, sem picos tão elevados quanto os Andes ou o Himalaia.",
+      bullets: []
+    }
+  ],
+  news: {
+    date: "Atual",
+    text: "O Pico da Neblina, no Amazonas, é hoje reconhecido como o ponto mais alto do Brasil, com pouco mais de 2.995 metros de altitude — bem mais baixo do que picos como o Aconcágua, na Argentina, ou o Everest, no Himalaia."
+  },
+  extra: {
+    title: "Você sabia?",
+    text: "O relevo brasileiro não tem nenhuma montanha realmente 'jovem', do ponto de vista geológico — isso porque o Brasil fica no meio de uma placa tectônica estável, longe de áreas de choque entre placas."
+  },
+  quiz: [
+    {
+      type: "mc",
+      q: "Qual das opções é uma das grandes formas de relevo predominantes no Brasil?",
+      options: ["Cadeias de montanhas jovens e muito altas", "Planaltos", "Vulcões ativos", "Geleiras"],
+      correct: 1,
+      explain: "Os planaltos são uma das principais formas de relevo do Brasil, cobrindo boa parte do território nacional."
+    },
+    {
+      type: "tf",
+      q: "O relevo brasileiro é geologicamente antigo e já bastante desgastado pela ação do tempo.",
+      correct: true,
+      explain: "Diferente de regiões com montanhas jovens, o relevo brasileiro é antigo e desgastado, sem picos tão elevados quanto os de outras partes do mundo."
+    }
+  ]
+},
+
+// ---------------------------------------------------------------- CAP 18
+{
+  id: "cap18",
+  number: 18,
+  block: "Geografia do Brasil",
+  title: "Hidrografia Brasileira: Rios e Bacias",
+  lead: "O Brasil é um dos países com maior disponibilidade de água doce do planeta, graças a uma rede imensa de rios e bacias hidrográficas espalhadas por todo o território.",
+  sections: [
+    {
+      heading: "A riqueza hídrica brasileira",
+      body: "O Brasil possui uma das maiores redes hidrográficas do mundo, com destaque para grandes rios como o Amazonas, o São Francisco e o Paraná, além de inúmeras bacias hidrográficas regionais.",
+      bullets: []
+    },
+    {
+      heading: "Principais bacias hidrográficas do país",
+      body: "Entre as principais bacias hidrográficas brasileiras, destacam-se a Bacia Amazônica (a maior do país), a Bacia do São Francisco (conhecida como \"rio da integração nacional\") e a Bacia do Paraná (importante para geração de energia).",
+      bullets: []
+    }
+  ],
+  news: {
+    date: "Atual",
+    text: "A gestão dos grandes rios brasileiros segue sendo um desafio atual, equilibrando o uso para abastecimento humano, agricultura, geração de energia elétrica e preservação ambiental."
+  },
+  extra: {
+    title: "Você sabia?",
+    text: "O rio São Francisco é conhecido como 'rio da integração nacional' por atravessar cinco estados brasileiros, ligando o Sudeste ao Nordeste do país."
+  },
+  quiz: [
+    {
+      type: "mc",
+      q: "Qual rio brasileiro é conhecido como 'rio da integração nacional'?",
+      options: ["Rio Amazonas", "Rio São Francisco", "Rio Paraná", "Rio Tietê"],
+      correct: 1,
+      explain: "O rio São Francisco é conhecido como 'rio da integração nacional' por atravessar cinco estados, ligando diferentes regiões do Brasil."
+    },
+    {
+      type: "tf",
+      q: "O Brasil é um dos países com menor disponibilidade de água doce do planeta.",
+      correct: false,
+      explain: "Pelo contrário: o Brasil é um dos países com maior disponibilidade de água doce do mundo, graças à sua extensa rede hidrográfica."
+    }
+  ]
+},
+
+// ---------------------------------------------------------------- CAP 19
+{
+  id: "cap19",
+  number: 19,
+  block: "Geografia do Brasil",
+  title: "Climas do Brasil: Uma Diversidade Geográfica",
+  lead: "Por ser um país de dimensões continentais, o Brasil não tem um único clima — ele reúne uma diversidade climática enorme, do calor equatorial da Amazônia ao frio ocasional do Sul.",
+  sections: [
+    {
+      heading: "Os principais climas brasileiros",
+      body: "O território brasileiro abriga diferentes tipos climáticos, resultado de sua grande extensão territorial e latitudinal.",
+      bullets: [
+        "Clima equatorial: quente e úmido o ano todo, típico da região amazônica",
+        "Clima tropical: predominante em grande parte do país, com estações seca e chuvosa bem definidas",
+        "Clima subtropical: presente no Sul do Brasil, com estações do ano bem marcadas e possibilidade de geadas e frio intenso"
+      ]
+    },
+    {
+      heading: "Clima e vida cotidiana",
+      body: "Essa diversidade climática influencia diretamente a vegetação, a agricultura, a arquitetura das casas e até os hábitos culturais das diferentes regiões do Brasil.",
+      bullets: []
+    }
+  ],
+  news: {
+    date: "Atual",
+    text: "Ondas de frio intenso seguem afetando o Sul do Brasil em determinados períodos do ano, incluindo registros ocasionais de neve em cidades de altitude elevada de Santa Catarina e do Rio Grande do Sul."
+  },
+  extra: {
+    title: "Você sabia?",
+    text: "Santa Catarina é um dos poucos estados brasileiros onde já foi registrada neve em algumas cidades serranas, como São Joaquim e Urubici — um fenômeno raro, mas que já aconteceu diversas vezes."
+  },
+  quiz: [
+    {
+      type: "mc",
+      q: "Qual tipo climático é típico da região amazônica, quente e úmido o ano todo?",
+      options: ["Clima subtropical", "Clima equatorial", "Clima semiárido", "Clima polar"],
+      correct: 1,
+      explain: "O clima equatorial, quente e úmido durante todo o ano, é característico da região amazônica."
+    },
+    {
+      type: "tf",
+      q: "O clima subtropical, presente no Sul do Brasil, pode incluir geadas e frio intenso em determinadas épocas do ano.",
+      correct: true,
+      explain: "O clima subtropical do Sul do Brasil apresenta estações bem definidas, incluindo invernos com geadas e frio intenso."
+    }
+  ]
+},
+
+// ---------------------------------------------------------------- CAP 20
+{
+  id: "cap20",
+  number: 20,
+  block: "Geografia do Brasil",
+  title: "Principais Biomas Brasileiros",
+  lead: "Amazônia, Cerrado, Mata Atlântica: o Brasil tem alguns dos biomas mais ricos e biodiversos do planeta — e é bom lembrar que Santa Catarina inteira está dentro do domínio da Mata Atlântica.",
+  sections: [
+    {
+      heading: "O que é um bioma?",
+      body: "Bioma é um grande conjunto de ecossistemas que compartilham características semelhantes de clima, relevo, solo, vegetação e fauna em uma determinada região.",
+      bullets: []
+    },
+    {
+      heading: "Os principais biomas do Brasil",
+      body: "O Brasil abriga seis grandes biomas, com destaque especial para três deles.",
+      bullets: [
+        "Amazônia: a maior floresta tropical do mundo, com altíssima biodiversidade",
+        "Cerrado: savana tropical brasileira, com vegetação adaptada a longos períodos de seca",
+        "Mata Atlântica: floresta que originalmente cobria boa parte do litoral brasileiro, hoje bastante reduzida — é o bioma onde está Santa Catarina"
+      ]
+    },
+    {
+      heading: "Preservação dos biomas brasileiros",
+      body: "Todos os biomas brasileiros enfrentam desafios de preservação, causados por desmatamento, queimadas e expansão urbana e agrícola — cuidar deles é essencial para manter o equilíbrio ambiental do país.",
+      bullets: []
+    }
+  ],
+  news: {
+    date: "Atual",
+    text: "A Mata Atlântica, bioma onde está localizada Santa Catarina, já perdeu a maior parte de sua cobertura original devido à ocupação humana ao longo dos últimos séculos — hoje, restam áreas preservadas principalmente em unidades de conservação."
+  },
+  extra: {
+    title: "Você sabia?",
+    text: "Apesar de muito reduzida, a Mata Atlântica ainda é considerada um dos biomas mais biodiversos do planeta, abrigando milhares de espécies de plantas e animais que não existem em nenhum outro lugar do mundo."
+  },
+  quiz: [
+    {
+      type: "mc",
+      q: "Em qual bioma brasileiro está localizado o estado de Santa Catarina?",
+      options: ["Amazônia", "Cerrado", "Mata Atlântica", "Caatinga"],
+      correct: 2,
+      explain: "Santa Catarina está inteiramente dentro do domínio original da Mata Atlântica, bioma que hoje se encontra bastante reduzido."
+    },
+    {
+      type: "tf",
+      q: "Todos os biomas brasileiros enfrentam desafios de preservação, causados por desmatamento e expansão urbana e agrícola.",
+      correct: true,
+      explain: "Todos os biomas brasileiros, incluindo Amazônia, Cerrado e Mata Atlântica, enfrentam desafios reais de preservação diante do avanço do desmatamento e da ocupação humana."
+    }
+  ]
+}
+];
+
+</script>
+<script>
+
+/* ==========================================================================
+   GEOGRAFIA DO BRASIL (7º ano) — app.js
+   Renderização e interatividade. Sem dependências externas (funciona offline).
+   ========================================================================== */
+
+(function(){
+  "use strict";
+
+  const view = document.getElementById("view");
+  const tocList = document.getElementById("tocList");
+  const progressBar = document.getElementById("progressBar");
+  const progressLabel = document.getElementById("progressLabel");
+  const sidebar = document.getElementById("sidebar");
+  const overlay = document.getElementById("overlay");
+
+  const PRIGEOSC_AVATAR_SRC = "data:image/jpeg;base64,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";
+  const PROGRESS_KEY = "geo9-progress-v1";
+  const ROUTES = ["intro", ...CHAPTERS.map(c => c.id), "jogos", "pokemon", "closing"];
+
+  /* ------------------------------------------------------------------ */
+  /* Progresso (memória em runtime; tenta usar localStorage se disponível) */
+  /* ------------------------------------------------------------------ */
+  let completed = {};
+  try{
+    const saved = window.localStorage ? localStorage.getItem(PROGRESS_KEY) : null;
+    if (saved) completed = JSON.parse(saved);
+  }catch(e){ completed = {}; }
+
+  function markComplete(id){
+    completed[id] = true;
+    try{ if (window.localStorage) localStorage.setItem(PROGRESS_KEY, JSON.stringify(completed)); }catch(e){}
+    updateProgressUI();
+    renderTOC();
+  }
+
+  function updateProgressUI(){
+    const total = ROUTES.length;
+    const done = ROUTES.filter(r => completed[r]).length;
+    const pct = Math.round((done/total)*100);
+    progressBar.style.width = pct + "%";
+    progressLabel.textContent = done + "/" + total;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Ícone de marca (logo do menu lateral) — sem dependência externa      */
+  /* ------------------------------------------------------------------ */
+  const ICON_COMPASS_SMALL = `
+    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="50" cy="50" r="44" stroke="#e4c893" stroke-width="3"/>
+      <polygon points="50,16 60,50 50,84 40,50" fill="#e4c893"/>
+      <polygon points="16,50 50,42 84,50 50,58" fill="#ffffff" opacity="0.65"/>
+    </svg>`;
+
+  /* ------------------------------------------------------------------ */
+  /* Utilidades                                                          */
+  /* ------------------------------------------------------------------ */
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, s => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    }[s]));
+  }
+
+  function findChapterIndexById(id){
+    return CHAPTERS.findIndex(c => c.id === id);
+  }
+
+  function getRouteFromHash(){
+    const h = (location.hash || "").replace("#", "");
+    return ROUTES.includes(h) ? h : "intro";
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* TOC (sumário lateral)                                               */
+  /* ------------------------------------------------------------------ */
+  function renderTOC(){
+    const current = getRouteFromHash();
+    let html = "";
+
+    html += tocEntry("intro", "Início", "Abertura", current);
+    html += `<li class="toc__group-label">Capítulos</li>`;
+    CHAPTERS.forEach(c => {
+      html += tocEntry(c.id, c.number, c.title, current);
+    });
+    html += `<li class="toc__group-label">Extras</li>`;
+    html += tocEntry("jogos", "🎮", "Jogos", current);
+    html += tocEntry("pokemon", "★", "Geografia com Pokémon", current);
+    html += tocEntry("closing", "Fim", "Encerramento", current);
+
+    tocList.innerHTML = html;
+  }
+
+  function tocEntry(id, num, label, current){
+    const isActive = id === current;
+    const isDone = !!completed[id];
+    return `
+      <li class="toc__item">
+        <button class="toc__link ${isActive ? "is-active":""} ${isDone ? "is-done":""}" data-route="${id}">
+          <span class="toc__num">${isDone ? "✓" : num}</span>
+          <span>${escapeHtml(label)}</span>
+        </button>
+      </li>`;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Renderização: página de título / encerramento                       */
+  /* ------------------------------------------------------------------ */
+  function renderTitlePage(data, ctaLabel, ctaRoute){
+    const isIntro = data === COURSE.intro;
+    const isClosing = data === COURSE.closing;
+    view.innerHTML = `
+      <section class="titlepage">
+        <div class="titlepage__inner">
+          ${isIntro ? `
+            <div class="titlepage__guide">
+              <img src="${PRIGEOSC_AVATAR_SRC}" alt="Prigeosc, guia de geografia do curso" loading="lazy">
+              <p class="titlepage__guide-text">Oi! Eu sou a <strong>Prigeosc</strong> e vou te acompanhar pelos 18 capítulos, trazendo notícias e curiosidades atuais em cada um deles!</p>
+            </div>` : ""}
+          <div class="titlepage__eyebrow">${escapeHtml(data.kicker)}</div>
+          <h1 class="titlepage__title">${escapeHtml(data.title)}</h1>
+          ${isIntro ? `<p class="titlepage__subtitle">${escapeHtml(COURSE.subtitle)} · ${escapeHtml(COURSE.grade)}</p>` : ""}
+          <p class="titlepage__lead">${escapeHtml(data.lead)}</p>
+          ${isClosing ? `
+            <div class="titlepage__guide titlepage__guide--closing">
+              <img src="${PRIGEOSC_AVATAR_SRC}" alt="Prigeosc, autora do material" loading="lazy">
+              <p class="titlepage__guide-text">Este material foi elaborado com muito carinho por <strong>@prigeosc</strong>. Muito obrigada por chegar até aqui e por estudar com a gente — bons estudos e até a próxima! 💙</p>
+            </div>
+            <p class="titlepage__credit">Conteúdo e ilustrações © <strong>@prigeosc</strong> · siga no Instagram <strong>@prigeosc</strong></p>` : ""}
+          <button class="titlepage__cta" data-route="${ctaRoute}">${escapeHtml(ctaLabel)}</button>
+        </div>
+      </section>`;
+    view.querySelector("[data-route]").addEventListener("click", (e) => {
+      navigate(e.currentTarget.getAttribute("data-route"));
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Slot de imagem editável — o professor pode colocar sua própria imagem
+     salvando o arquivo com o nome indicado dentro de assets/images/.
+     Enquanto o arquivo não existir, mostra um espaço reservado elegante. */
+  /* ------------------------------------------------------------------ */
+  function imgSlot({ file, alt, label, variant }){
+    const cls = "img-slot" + (variant ? " img-slot--" + variant : "");
+    return `
+      <div class="${cls}">
+        <img src="assets/images/${file}" alt="${escapeHtml(alt)}" loading="lazy"
+             onload="this.parentElement.classList.add('img-slot--loaded')"
+             onerror="this.style.display='none'; this.parentElement.classList.add('img-slot--empty')">
+        <div class="img-slot__placeholder">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="40" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="20" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 32 L18 22 L28 30 L34 24 L44 34" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <p class="img-slot__label">${escapeHtml(label)}</p>
+          <p class="img-slot__hint">Salve a imagem como <code>assets/images/${file}</code></p>
+        </div>
+      </div>`;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Renderização: capítulo                                              */
+  /* ------------------------------------------------------------------ */
+  function renderChapter(chapter){
+    const idx = findChapterIndexById(chapter.id);
+    const prev = idx === 0 ? { id:"intro", title:"Início" } : CHAPTERS[idx-1];
+    const next = idx === CHAPTERS.length-1 ? { id:"jogos", title:"Jogos" } : CHAPTERS[idx+1];
+
+    let sectionsHtml = "";
+    chapter.sections.forEach((sec) => {
+      sectionsHtml += `
+        <div class="section-block">
+          <h2 class="section-block__heading">${escapeHtml(sec.heading)}</h2>
+          <p class="section-block__body">${escapeHtml(sec.body)}</p>
+          ${sec.bullets && sec.bullets.length ? `
+            <ul class="card-list">
+              ${sec.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join("")}
+            </ul>` : ""}
+        </div>`;
+    });
+
+    const newsHtml = chapter.news ? `
+      <section class="prigeosc-box" aria-label="Notícia atual trazida pela Prigeosc">
+        <div class="prigeosc-box__avatar">
+          <img src="${PRIGEOSC_AVATAR_SRC}" alt="Ilustração da personagem Prigeosc, guia de geografia" loading="lazy">
+        </div>
+        <div class="prigeosc-box__bubble">
+          <p class="prigeosc-box__name">Prigeosc traz a notícia <span class="prigeosc-box__date">· ${escapeHtml(chapter.news.date)}</span></p>
+          <p class="prigeosc-box__text">${escapeHtml(chapter.news.text)}</p>
+        </div>
+      </section>` : "";
+
+    const extraHtml = chapter.extra ? `
+      <aside class="extra-box" aria-label="Informações extras do capítulo">
+        <p class="extra-box__title">${escapeHtml(chapter.extra.title)}</p>
+        <p class="extra-box__text">${escapeHtml(chapter.extra.text)}</p>
+      </aside>` : "";
+
+    /* Mapas mentais: por padrão cada capítulo tem 1. Para capítulos que
+       precisam de mais de um, defina no objeto do capítulo:
+         mindmapCount: 2,
+         mindmapLabels: ["Mapa mental — Parte 1", "Mapa mental — Parte 2"]
+       (mindmapLabels é opcional; sem ele os mapas ficam "Mapa mental 1", "Mapa mental 2"...)
+       Os arquivos esperados serão: capXX-mapa-1.jpg, capXX-mapa-2.jpg, etc.
+       Se mindmapCount não for definido (ou for 1), mantém o nome original capXX-mapa.jpg. */
+    const mmCount = chapter.mindmapCount && chapter.mindmapCount > 0 ? chapter.mindmapCount : 1;
+    let mindmapsHtml = "";
+    for (let i = 1; i <= mmCount; i++){
+      const mmFile = mmCount === 1 ? chapter.id + "-mapa.jpg" : chapter.id + "-mapa-" + i + ".jpg";
+      const mmLabel = (chapter.mindmapLabels && chapter.mindmapLabels[i-1])
+        ? chapter.mindmapLabels[i-1]
+        : (mmCount === 1 ? "Mapa mental" : "Mapa mental " + i);
+      mindmapsHtml += `
+      <section class="mindmap-wrap" aria-label="${escapeHtml(mmLabel)} do capítulo">
+        <p class="mindmap-wrap__title">${escapeHtml(mmLabel)}</p>
+        <p class="mindmap-wrap__hint">Espaço reservado para você inserir sua própria imagem de mapa mental deste capítulo.</p>
+        ${imgSlot({
+          file: mmFile,
+          alt: mmLabel + " do capítulo " + chapter.title,
+          label: mmLabel,
+          variant: "map"
+        })}
+      </section>`;
+    }
+
+    view.innerHTML = `
+      <header class="hero">
+        <div class="hero__inner">
+          <div class="hero__kicker"><span class="dot"></span> Capítulo ${chapter.number} · ${escapeHtml(chapter.block)}</div>
+          <h1 class="hero__title">${escapeHtml(chapter.title)}</h1>
+          <p class="hero__lead">${escapeHtml(chapter.lead)}</p>
+        </div>
+        <div class="hero__capa">
+          ${imgSlot({
+            file: chapter.id + "-capa.jpg",
+            alt: "Imagem representando o capítulo " + chapter.title,
+            label: "Imagem do capítulo",
+            variant: "hero"
+          })}
+        </div>
+      </header>
+
+      <div class="content">
+        ${newsHtml}
+        ${sectionsHtml}
+        ${extraHtml}
+      </div>
+
+      ${mindmapsHtml}
+
+      <details class="quiz-wrap" aria-label="Exercícios de revisão">
+        <summary class="quiz-wrap__summary">
+          <span class="quiz-wrap__summary-title">Revisão rápida — exercícios deste capítulo</span>
+          <span class="quiz-wrap__summary-hint">Toque para abrir, se quiser usar em sala</span>
+        </summary>
+        <div class="quiz-wrap__body">
+          <div id="quizContainer"></div>
+        </div>
+      </details>
+
+      <nav class="chapter-nav" aria-label="Navegação entre capítulos">
+        <button class="navbtn navbtn--prev" data-route="${prev.id}">
+          <span class="navbtn__label">← Anterior</span>
+          <span class="navbtn__title">${escapeHtml(prev.title)}</span>
+        </button>
+        <button class="navbtn navbtn--next" data-route="${next.id}" id="nextBtn">
+          <span class="navbtn__label">Próximo →</span>
+          <span class="navbtn__title">${escapeHtml(next.title)}</span>
+        </button>
+      </nav>
+    `;
+
+    // Quiz (construído mas mantido fechado dentro do <details>)
+    renderQuiz(chapter);
+
+    // Nav buttons
+    view.querySelectorAll(".navbtn").forEach(btn => {
+      btn.addEventListener("click", () => navigate(btn.getAttribute("data-route")));
+    });
+
+    markComplete(chapter.id);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Página "Jogos" — links para os jogos da turma no GitHub Pages       */
+  /* ------------------------------------------------------------------ */
+  function renderJogosPage(){
+    const lastChapter = CHAPTERS[CHAPTERS.length - 1];
+
+    let cardsHtml = "";
+    GAMES.forEach(g => {
+      cardsHtml += `
+        <a class="game-card" href="${escapeHtml(g.url)}" target="_blank" rel="noopener noreferrer">
+          <div class="game-card__icon">${g.icon || "🎮"}</div>
+          <div class="game-card__body">
+            <p class="game-card__title">${escapeHtml(g.title)}</p>
+            <p class="game-card__desc">${escapeHtml(g.description)}</p>
+            <span class="game-card__cta">Jogar agora →</span>
+          </div>
+        </a>`;
+    });
+
+    view.innerHTML = `
+      <header class="hero">
+        <div class="hero__inner">
+          <div class="hero__kicker"><span class="dot"></span> Extras</div>
+          <h1 class="hero__title">Jogos</h1>
+          <p class="hero__lead">Espaço reservado para os jogos que a Prigeosc criou. Toque em um card para abrir o jogo em uma nova aba.</p>
+        </div>
+      </header>
+      <div class="content">
+                <div class="games-grid">
+          ${cardsHtml}
+        </div>
+      </div>
+      <nav class="chapter-nav" aria-label="Navegação">
+        <button class="navbtn navbtn--prev" data-route="${lastChapter.id}">
+          <span class="navbtn__label">← Anterior</span>
+          <span class="navbtn__title">${escapeHtml(lastChapter.title)}</span>
+        </button>
+        <button class="navbtn navbtn--next" data-route="pokemon">
+          <span class="navbtn__label">Próximo →</span>
+          <span class="navbtn__title">Geografia com Pokémon</span>
+        </button>
+      </nav>
+    `;
+
+    view.querySelectorAll(".navbtn").forEach(btn => {
+      btn.addEventListener("click", () => navigate(btn.getAttribute("data-route")));
+    });
+
+    markComplete("jogos");
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Página "Geografia com Pokémon" — conteúdos explicados com Pokémon   */
+  /* ------------------------------------------------------------------ */
+  function renderPokemonPage(){
+    let cardsHtml = "";
+    POKEMON_TOPICS.forEach((p, i) => {
+      cardsHtml += `
+        <div class="pokemon-card">
+          <div class="pokemon-card__slot">
+            ${imgSlot({
+              file: "pokemon-" + (i+1) + ".jpg",
+              alt: p.pokemon,
+              label: p.pokemon,
+              variant: "pokemon"
+            })}
+          </div>
+          <div class="pokemon-card__body">
+            <p class="pokemon-card__concept">${escapeHtml(p.concept)}</p>
+            <h3 class="pokemon-card__name">${escapeHtml(p.pokemon)}</h3>
+            <p class="pokemon-card__text">${escapeHtml(p.explanation)}</p>
+          </div>
+        </div>`;
+    });
+
+    view.innerHTML = `
+      <header class="hero">
+        <div class="hero__inner">
+          <div class="hero__kicker"><span class="dot"></span> Extras</div>
+          <h1 class="hero__title">Geografia com Pokémon</h1>
+          <p class="hero__lead">Alguns conteúdos de Geografia explicados com a ajuda de Pokémon — uma forma divertida de fixar o conteúdo. Os exemplos abaixo mostram o formato; edite e acrescente os seus.</p>
+        </div>
+      </header>
+      <div class="content">
+        <div class="pokemon-grid">
+          ${cardsHtml}
+        </div>
+      </div>
+      <nav class="chapter-nav" aria-label="Navegação">
+        <button class="navbtn navbtn--prev" data-route="jogos">
+          <span class="navbtn__label">← Anterior</span>
+          <span class="navbtn__title">Jogos</span>
+        </button>
+        <button class="navbtn navbtn--next" data-route="closing">
+          <span class="navbtn__label">Próximo →</span>
+          <span class="navbtn__title">Encerramento</span>
+        </button>
+      </nav>
+    `;
+
+    view.querySelectorAll(".navbtn").forEach(btn => {
+      btn.addEventListener("click", () => navigate(btn.getAttribute("data-route")));
+    });
+
+    markComplete("pokemon");
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Exercícios                                                          */
+  /* ------------------------------------------------------------------ */
+  function renderQuiz(chapter){
+    const container = document.getElementById("quizContainer");
+    container.innerHTML = "";
+    chapter.quiz.forEach((item, i) => {
+      const box = document.createElement("div");
+      box.className = "quiz";
+      const typeLabel = item.type === "mc" ? "Múltipla escolha" : item.type === "tf" ? "Verdadeiro ou falso" : "Associação de conceitos";
+      box.innerHTML = `
+        <span class="quiz__type">${typeLabel}</span>
+        <p class="quiz__q">${i+1}. ${escapeHtml(item.q)}</p>
+        <div class="quiz__body"></div>
+        <div class="quiz__feedback" role="status"></div>
+        <button class="quiz__retry" type="button">Tentar novamente</button>
+      `;
+      container.appendChild(box);
+
+      const body = box.querySelector(".quiz__body");
+      const feedback = box.querySelector(".quiz__feedback");
+      const retry = box.querySelector(".quiz__retry");
+
+      if (item.type === "mc"){
+        renderMC(item, body, feedback, retry);
+      } else if (item.type === "tf"){
+        renderTF(item, body, feedback, retry);
+      } else if (item.type === "match"){
+        renderMatch(item, body, feedback, retry);
+      }
+    });
+  }
+
+  function showFeedback(feedbackEl, retryEl, isCorrect, explain){
+    feedbackEl.textContent = (isCorrect ? "✓ Correto! " : "✗ Quase lá. ") + explain;
+    feedbackEl.className = "quiz__feedback is-visible " + (isCorrect ? "is-correct" : "is-wrong");
+    retryEl.classList.add("is-visible");
+  }
+
+  function renderMC(item, body, feedback, retry){
+    function draw(){
+      body.innerHTML = `<div class="quiz__options"></div>`;
+      const optWrap = body.querySelector(".quiz__options");
+      item.options.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "quiz__option";
+        b.textContent = opt;
+        b.addEventListener("click", () => {
+          const correct = i === item.correct;
+          optWrap.querySelectorAll("button").forEach(x => x.disabled = true);
+          b.classList.add(correct ? "is-correct" : "is-wrong");
+          if (!correct){
+            optWrap.children[item.correct].classList.add("is-correct");
+          }
+          showFeedback(feedback, retry, correct, item.explain);
+        });
+        optWrap.appendChild(b);
+      });
+      feedback.className = "quiz__feedback";
+      retry.classList.remove("is-visible");
+    }
+    draw();
+    retry.addEventListener("click", draw);
+  }
+
+  function renderTF(item, body, feedback, retry){
+    function draw(){
+      body.innerHTML = `
+        <div class="quiz__tf">
+          <button type="button" class="quiz__option" data-val="true">Verdadeiro</button>
+          <button type="button" class="quiz__option" data-val="false">Falso</button>
+        </div>`;
+      const btns = body.querySelectorAll(".quiz__option");
+      btns.forEach(b => {
+        b.addEventListener("click", () => {
+          const val = b.getAttribute("data-val") === "true";
+          const correct = val === item.correct;
+          btns.forEach(x => x.disabled = true);
+          b.classList.add(correct ? "is-correct" : "is-wrong");
+          if (!correct){
+            btns.forEach(x => { if ((x.getAttribute("data-val") === "true") === item.correct) x.classList.add("is-correct"); });
+          }
+          showFeedback(feedback, retry, correct, item.explain);
+        });
+      });
+      feedback.className = "quiz__feedback";
+      retry.classList.remove("is-visible");
+    }
+    draw();
+    retry.addEventListener("click", draw);
+  }
+
+  function renderMatch(item, body, feedback, retry){
+    function draw(){
+      const rightOptions = item.pairs.map(p => p.right);
+      const shuffled = [...rightOptions].sort(() => Math.random() - 0.5);
+
+      body.innerHTML = `<div class="quiz__match"></div><button type="button" class="quiz__submit">Corrigir</button>`;
+      const matchWrap = body.querySelector(".quiz__match");
+
+      item.pairs.forEach((pair, i) => {
+        const row = document.createElement("div");
+        row.className = "quiz__match-row";
+        row.innerHTML = `
+          <span class="quiz__match-left">${escapeHtml(pair.left)}</span>
+          <select class="quiz__match-select" data-index="${i}">
+            <option value="">Selecione a associação…</option>
+            ${shuffled.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("")}
+          </select>
+        `;
+        matchWrap.appendChild(row);
+      });
+
+      const submitBtn = body.querySelector(".quiz__submit");
+      submitBtn.addEventListener("click", () => {
+        const selects = matchWrap.querySelectorAll("select");
+        let allCorrect = true;
+        let allAnswered = true;
+        selects.forEach((sel, i) => {
+          if (!sel.value){ allAnswered = false; return; }
+          const correctRight = item.pairs[i].right;
+          if (sel.value === correctRight){
+            sel.style.borderColor = "var(--success)";
+          } else {
+            sel.style.borderColor = "var(--danger)";
+            allCorrect = false;
+          }
+        });
+        if (!allAnswered){
+          feedback.textContent = "Associe todos os itens antes de corrigir.";
+          feedback.className = "quiz__feedback is-visible is-wrong";
+          return;
+        }
+        selects.forEach(sel => sel.disabled = true);
+        submitBtn.disabled = true;
+        showFeedback(feedback, retry, allCorrect, item.explain);
+      });
+
+      feedback.className = "quiz__feedback";
+      retry.classList.remove("is-visible");
+    }
+    draw();
+    retry.addEventListener("click", draw);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Roteamento                                                          */
+  /* ------------------------------------------------------------------ */
+  function navigate(route){
+    if (!ROUTES.includes(route)) route = "intro";
+    location.hash = route;
+  }
+
+  function render(){
+    const route = getRouteFromHash();
+    closeSidebar();
+    renderTOC();
+    updateProgressUI();
+
+    if (route === "intro"){
+      renderTitlePage(COURSE.intro, "Começar o curso →", CHAPTERS[0].id);
+    } else if (route === "jogos"){
+      renderJogosPage();
+    } else if (route === "pokemon"){
+      renderPokemonPage();
+    } else if (route === "closing"){
+      markComplete("closing");
+      renderTitlePage(COURSE.closing, "Revisar o índice", "intro");
+    } else {
+      const chapter = CHAPTERS.find(c => c.id === route);
+      if (chapter){
+        renderChapter(chapter);
+      } else {
+        renderTitlePage(COURSE.intro, "Começar o curso →", CHAPTERS[0].id);
+      }
+    }
+    window.scrollTo({ top:0, behavior: "auto" });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Sidebar (mobile)                                                    */
+  /* ------------------------------------------------------------------ */
+  function openSidebar(){
+    sidebar.classList.add("is-open");
+    overlay.classList.add("is-visible");
+  }
+  function closeSidebar(){
+    sidebar.classList.remove("is-open");
+    overlay.classList.remove("is-visible");
+  }
+
+  document.getElementById("menuBtn").addEventListener("click", openSidebar);
+  document.getElementById("closeSidebarBtn").addEventListener("click", closeSidebar);
+  overlay.addEventListener("click", closeSidebar);
+
+  tocList.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-route]");
+    if (btn) navigate(btn.getAttribute("data-route"));
+  });
+
+  window.addEventListener("hashchange", render);
+
+  /* ------------------------------------------------------------------ */
+  /* Lightbox — ampliar a imagem do mapa mental ao clicar               */
+  /* ------------------------------------------------------------------ */
+  const lightbox = document.getElementById("lightbox");
+  const lightboxImg = document.getElementById("lightboxImg");
+  const lightboxScroll = document.getElementById("lightboxScroll");
+  const lightboxClose = document.getElementById("lightboxClose");
+
+  function openLightbox(src, alt){
+    lightboxImg.src = src;
+    lightboxImg.alt = alt || "";
+    lightboxImg.classList.remove("is-zoomed");
+    lightboxScroll.classList.remove("is-zoomed");
+    lightbox.classList.add("is-visible");
+  }
+  function closeLightbox(){
+    lightbox.classList.remove("is-visible");
+    lightboxImg.classList.remove("is-zoomed");
+    lightboxScroll.classList.remove("is-zoomed");
+    lightboxImg.removeAttribute("src");
+  }
+
+  // Delegação: qualquer imagem já carregada dentro de um slot "mapa" abre o lightbox
+  document.addEventListener("click", (e) => {
+    const img = e.target.closest(".img-slot--map.img-slot--loaded img");
+    if (img){ openLightbox(img.src, img.alt); return; }
+  });
+
+  // Dentro do lightbox, clicar na imagem alterna entre ajustada e tamanho real (zoom).
+  // No modo ampliado, o contêiner passa a layout em bloco (sem centralização por
+  // flexbox), o que permite rolar livremente em qualquer direção — inclusive
+  // para a esquerda e para cima, algo que a centralização via flex impede.
+  lightboxImg.addEventListener("click", () => {
+    const zoomingIn = !lightboxImg.classList.contains("is-zoomed");
+    lightboxImg.classList.toggle("is-zoomed", zoomingIn);
+    lightboxScroll.classList.toggle("is-zoomed", zoomingIn);
+    if (zoomingIn){
+      // Após o navegador recalcular o layout, centraliza a rolagem inicial
+      // no meio da imagem, para que o usuário possa navegar em qualquer sentido.
+      requestAnimationFrame(() => {
+        lightboxScroll.scrollLeft = (lightboxImg.scrollWidth - lightboxScroll.clientWidth) / 2;
+        lightboxScroll.scrollTop = (lightboxImg.scrollHeight - lightboxScroll.clientHeight) / 2;
+      });
+    }
+  });
+
+  lightboxClose.addEventListener("click", closeLightbox);
+  lightbox.addEventListener("click", (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && lightbox.classList.contains("is-visible")) closeLightbox();
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* Init                                                                */
+  /* ------------------------------------------------------------------ */
+  document.getElementById("brandTitle").textContent = COURSE.title;
+  document.getElementById("brandSubtitle").textContent = COURSE.subtitle;
+  document.getElementById("brandCompass").innerHTML = ICON_COMPASS_SMALL;
+  document.title = COURSE.title + " — " + COURSE.grade;
+
+  render();
+
+})();
+
+
+</script>
+</body>
+</html>
